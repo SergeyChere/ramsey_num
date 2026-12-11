@@ -17,3 +17,6 @@ New items go to the end of both; work then continues with the current milestone 
 - [ ] Weighted search: other weighting schemes (currently loses to V1).
 - [ ] Adaptive share of random moves: noise helps only near a solution and hurts from a random start.
 - [ ] Exact repair at 42 points with all ~600 lines of the problem points free: give the solver more time.
+- [ ] The 43-point near-misses are McKay colorings #41 and #255 plus one point (M2/E1). Compute exactly the
+      fewest mono K5 when one point is added to each of the 656 colorings: if it is never below 2, every
+      43-point coloring that contains a McKay coloring has at least 2 mono K5 (related to M1/P2).

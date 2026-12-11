@@ -90,6 +90,8 @@ variant and P-4 seeds 1–4, with an invariant check every 50 steps; three cases
 | Automorphism groups of the 328 | size 1 for 212, size 2 for 116 | not checked against the literature | our observation |
 | Stuck 43-point colorings | exactly 2 mono K5, same color, 4 shared points, swapped by a reflection; 2 classes up to color swap (27 samples) | none known to us | our observation |
 | Local repair of the 27 stuck colorings | none repairable with all lines at the 6 problem points free (exact SAT) | none known to us | our result |
+| The 27 stuck colorings minus one point (M2/E1) | minus a point of both K5: all 108 good, all in McKay's list, only 2 classes (#41, #255); minus a point of one K5: that K5 stays (54 of 54) | none known to us | our observation |
+| The two K5 of every stuck coloring | same color, 4 shared points, the line between the other two points has the other color: a monochromatic K6 minus one line (27 of 27) | Exoo mentioned an example with two mono K5, unpublished (arXiv 2212.12630) | our observation |
 
 Every row marked "our observation" or "our result" still needs a literature check before it is called new
 (plan item P7).

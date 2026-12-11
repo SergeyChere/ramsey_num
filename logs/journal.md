@@ -32,3 +32,5 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | Weighted search (`BS_WEIGHTED`), 5 settings on P-1 seeds 1–20 | best 8/20 (= V1), not better | valid |
 | 2026-12-11 | Exact re-insertion of 1, 2, 3 points in the 17 stuck states | never possible; control solved in 1 move | valid |
 | 2026-12-11 | V2 = V1 + incremental counts, held-out seeds 21–100 | 26/80, 8.7 CPU-s per success (10.0× baseline); identical to V1 | valid |
+| 2026-12-11 | M2/E1: stuck 43 colorings minus each problem point (`bench/e1_neighbors.py` + `bench/coverage.py`) | core removed: 108 good, McKay #41 and #255 only; apex removed: 54 bad | valid |
+| 2026-12-11 | `bench/keep_one.py`: structure of the 2 K5 and repair keeping one K5 | K6 minus one line in 27 of 27; keep-one repair impossible in 27 of 27 | valid |
