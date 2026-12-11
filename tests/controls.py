@@ -156,6 +156,16 @@ found = os.path.join(ls42dir, "good42.txt")
 control("ls42: its coloring passes the independent verifier", "verifier",
         V + [found] if os.path.exists(found) else ["false"], lambda c, o: c == 0)
 
+# ---------------- 11. ext_all.py (batch one-point extension, graph6 input) ----------------
+for src_file, name in [(cut, "minus.g6"), ("data/colorings42/g42_101.txt", "g42_101.g6")]:
+    with open(f"{TMP}/{name}", "w") as fh:
+        fh.write(subprocess.run([sys.executable, "tools/to_g6.py", src_file], capture_output=True, text=True).stdout)
+control("ext_all: 41-point coloring (and its color swap) extends", "by construction",
+        [sys.executable, "src/ext_all.py", f"{TMP}/minus.g6"], lambda c, o: "extendable by one more point: 2" in o)
+control("ext_all: none of McKay's 656 colorings extends", "McKay-Radziszowski",
+        [sys.executable, "src/ext_all.py", "data/external/r55_42some.g6"],
+        lambda c, o: "colorings checked: 656" in o and "extendable by one more point: 0" in o)
+
 # ---------------- summary ----------------
 passed = sum(ok for ok, *_ in results)
 print(f"\n{passed} of {len(results)} controls passed")
