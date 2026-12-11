@@ -33,9 +33,10 @@ python3 src/sym_sat.py 43 5 1x1,7x6 --degree 18 24 --break   # colorings with a 
 bench/run_e2.sh                              # E2 on a real machine: all cubes, then a DRAT-checked run
 python3 src/min_ext.py --max 2 --both --g6 data/external/r55_42some.g6   # fewest mono K5 when a point is added (P2)
 bench/p2_certify.sh                          # DRAT proofs for P2, checked by drat-trim
+bench/run_p3.sh                              # P3 wide repair on a real machine (CaDiCaL + drat-trim)
 ```
 
-Project rules are in [CLAUDE.md](CLAUDE.md); ideas and re-checks waiting their turn are in [BACKLOG.md](BACKLOG.md).
+Project rules are in [CLAUDE.md](CLAUDE.md); literature checks in [LITERATURE.md](LITERATURE.md); ideas and re-checks waiting their turn are in [BACKLOG.md](BACKLOG.md).
 
 Rules: every found coloring goes through `src/verify_coloring.py`; every "impossible" comes with
 controls of known answer run by the same encoder; every run goes through `tools/run_logged.py`.

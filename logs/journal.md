@@ -47,3 +47,8 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | M1/P2: bound 2 on all 656 McKay colorings | exactly 2 for #41, #255 and swaps; more than 2 for 652; 158 s | valid |
 | 2026-12-11 | M1/P2: DRAT proofs for all 656 bounds, checked by drat-trim | 656 of 656 verified (first check loop misparsed drat-trim output, fixed) | valid |
 | 2026-12-11 | `bench/p2_min2.py`: all exactly-2 extensions of #41, #255 | 8 extensions, 2 classes, equal to the 2 classes of the 27 stuck colorings | valid |
+| 2026-12-11 | M1/P7: literature (DS1 rev. 18, arXiv 2212.12630, 2409.15709, 1703.08768) | see LITERATURE.md; R(6,6) <= 160 confirmed; no published degree window beyond 18..24 | valid |
+| 2026-12-11 | M1/P4: `bench/p4_degree.py` seeds 7 and 8 (30 cubes each), 42-point 2x21 both ways 240 s | degree bound faster on E2 cubes; 2x21 not solved either way | observation |
+| 2026-12-11 | M1/P5: `bench/p5_balanced.sh` (ls_bal modes 0/1/2, 42 and 43 points, seeds 1-8) | no gain from a balanced start | observation |
+| 2026-12-11 | M1/P1: `bench/p1_center.sh` (bench_search soft center degree) | same 2-K5 level and classes; 12 good 42-colorings verified, all in the list | observation |
+| 2026-12-11 | M1/P3: `bench/p3_wide.py` 12/18 points, controls 12/18/24 | 12 points open after 470 s; control 12 in 3 s | needs a real machine |

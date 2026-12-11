@@ -262,9 +262,17 @@ static long lose_check(void) { long bad = 0;
     for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) if (lose[u][v] != k5_through(color[u][v], u, v)) bad++;
     return bad; }
 static long check_fail = 0;
+// P1 (BS_CPEN > 0, fast mode only): soft constraint on the red degree of one point (BS_CENTER) instead
+// of frozen lines. Cost = mono K5 + CPEN * |red degree of the center - BS_CTARGET|; lines at the center
+// may move even when they sit in no mono K5. best_on_target = fewest mono K5 seen with the degree on target.
+static int P_CENTER = -1, P_CTARGET = 21, P_CPEN = 0; static long best_on_target = -1; static int cdeg = 0;
+static int pen(int dg) { return P_CPEN * (dg > P_CTARGET ? dg - P_CTARGET : P_CTARGET - dg); }
 static long search_fast(long maxsteps, long cur, long *beststep) {
     static int cu[4000], cv[4000]; long step = 0, best = cur, last = 0, local = cur; *beststep = 0;
     lose_init();
+    long mono = cur;
+    if (P_CPEN) { cdeg = __builtin_popcountll(nb[0][P_CENTER]); cur = mono + pen(cdeg); best = cur;
+                  if (cdeg == P_CTARGET) best_on_target = mono; }
     while (cur > 0 && step < maxsteps) {
         step++;
         if (P_STALL > 0 && step - last > P_STALL && P_KICK > 0) {
@@ -274,18 +282,26 @@ static long search_fast(long maxsteps, long cur, long *beststep) {
         }
         int bu = -1, bv = -1, bd = 1 << 30, nc = 0, ties = 0;
         for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
-            int ls = lose[u][v];
-            if (!ls) continue;
+            int ls = lose[u][v]; int atc = P_CPEN && (u == P_CENTER || v == P_CENTER);
+            if (!ls && !atc) continue;
             cu[nc] = u; cv[nc] = v; nc++;
             if (tabu[u][v] > step) continue;
             int d = k5_through(1 - color[u][v], u, v) - ls;
+            if (atc) d += pen(cdeg + (color[u][v] == 0 ? -1 : 1)) - pen(cdeg);
             if (d < bd) { bd = d; bu = u; bv = v; ties = 1; }
             else if (d == bd && rand() % (++ties) == 0) { bu = u; bv = v; }
         }
         if (nc == 0) break;
         if (bu < 0 || rand() % 100 < P_NOISE) { int r = rand() % nc; bu = cu[r]; bv = cv[r];
-            bd = k5_through(1 - color[bu][bv], bu, bv) - lose[bu][bv]; }
+            bd = k5_through(1 - color[bu][bv], bu, bv) - lose[bu][bv];
+            if (P_CPEN && (bu == P_CENTER || bv == P_CENTER)) bd += pen(cdeg + (color[bu][bv] == 0 ? -1 : 1)) - pen(cdeg); }
+        if (P_CPEN) {
+            int dm = k5_through(1 - color[bu][bv], bu, bv) - lose[bu][bv];
+            if (bu == P_CENTER || bv == P_CENTER) cdeg += color[bu][bv] == 0 ? -1 : 1;
+            mono += dm;
+        }
         flip_fast(bu, bv); tabu[bu][bv] = step + P_TMIN + rand() % P_TRANGE; cur += bd;
+        if (P_CPEN && cdeg == P_CTARGET && (best_on_target < 0 || mono < best_on_target)) best_on_target = mono;
         if (P_CHECK && step % P_CHECK == 0) check_fail += lose_check();
         if (cur < local) { local = cur; last = step; }
         if (cur < best) { best = cur; *beststep = step; if (keep_best) memcpy(bestcolor, color, sizeof color); }
@@ -339,6 +355,8 @@ int main(int argc, char **argv) {
     P_TMIN = envl("BS_TMIN", 3); P_TRANGE = envl("BS_TRANGE", 22); P_NOISE = envl("BS_NOISE", 3);
     P_STALL = envl("BS_STALL", 0); P_KICK = envl("BS_KICK", 0); P_KICKN = envl("BS_KICKN", 8); P_GTRIES = envl("BS_GTRIES", 1);
     P_WEIGHTED = envl("BS_WEIGHTED", 0); P_WSMOOTH = envl("BS_WSMOOTH", 0); P_FAST = envl("BS_FAST", 0); P_CHECK = envl("BS_CHECK", 0);
+    P_CENTER = envl("BS_CENTER", -1); P_CTARGET = envl("BS_CTARGET", 21); P_CPEN = envl("BS_CPEN", 0);
+    if (P_CPEN && (!P_FAST || P_CENTER < 0)) { fprintf(stderr, "BS_CPEN needs BS_FAST=1 and BS_CENTER\n"); return 2; }
     srand(seed);
     long start = 0, bs = 0, best; int which = -1; clock_t t0 = clock();
     if (!strcmp(mode, "p1")) {
@@ -366,8 +384,9 @@ int main(int argc, char **argv) {
     best = P_WEIGHTED ? search_weighted(budget, start, &bs) : P_FAST ? search_fast(budget, start, &bs) : search(budget, start, &bs);
     if (dump) { FILE *f = fopen(dump, "w"); if (f) { for (int u = 0; u < n; u++) { for (int v = 0; v < n; v++) fputc(u == v ? '-' : (bestcolor[u][v] == 0 ? 'R' : 'B'), f); fputc('\n', f); } fclose(f); } }
     double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
-    printf("{\"mode\":\"%s\",\"seed\":%d,\"n\":%d,\"start_choice\":%d,\"start\":%ld,\"best\":%ld,\"steps_to_best\":%ld,\"budget\":%ld,\"cpu_secs\":%.2f,\"params\":\"tmin=%d trange=%d noise=%d stall=%ld kick=%d kickn=%d gtries=%d weighted=%d wsmooth=%d fast=%d\",\"check_fail\":%ld,\"restarts\":%ld,\"bumps\":%ld,\"flips\":%ld}\n",
-           mode, seed, n, which, start, best, bs, budget, secs, P_TMIN, P_TRANGE, P_NOISE, P_STALL, P_KICK, P_KICKN, P_GTRIES, P_WEIGHTED, P_WSMOOTH, P_FAST, check_fail, restarts_done, bumps, wflips);
-    if (best == 0 && out) save(out);
+    printf("{\"mode\":\"%s\",\"seed\":%d,\"n\":%d,\"start_choice\":%d,\"start\":%ld,\"best\":%ld,\"steps_to_best\":%ld,\"budget\":%ld,\"cpu_secs\":%.2f,\"params\":\"tmin=%d trange=%d noise=%d stall=%ld kick=%d kickn=%d gtries=%d weighted=%d wsmooth=%d fast=%d\",\"check_fail\":%ld,\"restarts\":%ld,\"bumps\":%ld,\"flips\":%ld,\"center\":%d,\"ctarget\":%d,\"cpen\":%d,\"center_deg\":%d,\"best_on_target\":%ld}\n",
+           mode, seed, n, which, start, best, bs, budget, secs, P_TMIN, P_TRANGE, P_NOISE, P_STALL, P_KICK, P_KICKN, P_GTRIES, P_WEIGHTED, P_WSMOOTH, P_FAST, check_fail, restarts_done, bumps, wflips,
+           P_CENTER, P_CTARGET, P_CPEN, P_CENTER >= 0 ? __builtin_popcountll(nb[0][P_CENTER]) : -1, best_on_target);
+    if (best == 0 && out) save(out);   // with BS_CPEN, best == 0 means no mono K5 and the center degree on target
     return 0;
 }

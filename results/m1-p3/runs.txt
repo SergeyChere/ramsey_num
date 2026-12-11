@@ -1,0 +1,9 @@
+g42_101.txt: control, scrambled 0 mono K5, 12 free points, 426 free lines, 195246 clauses (build 2 s) -> REPAIRED (3.2 s); brute-force recount: 0 mono K5; saved results/m1-p3/repaired_g42_101_F12_s1.txt
+g42_101.txt: control, scrambled 0 mono K5, 18 free points, 585 free lines, 465750 clauses (build 2 s) -> TIMEOUT after 90 s
+g42_101.txt: control, scrambled 0 mono K5, 24 free points, 708 free lines, 828624 clauses (build 2 s) -> TIMEOUT after 90 s
+mckay41_plus_0.txt: 2 mono K5, 12 free points, 438 free lines, 211128 clauses (build 2 s) -> TIMEOUT after 90 s
+mckay41_plus_1.txt: 2 mono K5, 12 free points, 438 free lines, 211164 clauses (build 2 s) -> TIMEOUT after 90 s
+mckay41_plus_0.txt: 2 mono K5, 18 free points, 603 free lines, 501732 clauses (build 2 s) -> TIMEOUT after 90 s
+mckay41_plus_1.txt: 2 mono K5, 18 free points, 603 free lines, 502668 clauses (build 2 s) -> TIMEOUT after 90 s
+mckay41_plus_0.txt: 2 mono K5, 12 free points, 438 free lines, 211128 clauses (build 2 s) -> TIMEOUT after 470 s
+mckay41_plus_1.txt: 2 mono K5, 12 free points, 438 free lines, 211164 clauses (build 2 s) -> TIMEOUT after 470 s

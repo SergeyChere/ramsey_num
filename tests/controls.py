@@ -334,6 +334,25 @@ if os.path.exists(DRAT):
                 [DRAT, f"{TMP}/p2proof/mckay_41_255.g6_{i}.cnf", f"{TMP}/p2proof/mckay_41_255.g6_{i}.drat", "-t", "300"],
                 lambda c, o: "s VERIFIED" in o)
 
+# ---------------- 16. M1 tools: soft center degree (P1), wide repair (P3) ----------------
+cdir = f"{TMP}/p1center"; os.makedirs(cdir, exist_ok=True)
+cfile = f"{cdir}/c41_21_s1.txt"
+if os.path.exists(cfile): os.remove(cfile)
+env1 = dict(os.environ, BS_FAST="1", BS_NOISE="10", BS_CENTER="41", BS_CTARGET="21", BS_CPEN="1")
+subprocess.run(["bin/bench_search", "p1", "1", "50000", cfile], capture_output=True, text=True, env=env1)
+ok = os.path.exists(cfile) and run(V + ["--quiet", cfile])[0] == 0 and \
+     sum(c == "R" for c in open(cfile).read().split()[41]) == 21
+results.append((ok, "bench_search soft center degree: seed 1 finds a good 42-coloring with point 41 at red degree 21",
+                "found in the P1 run; verifier", "ok" if ok else "missing, bad or wrong degree"))
+print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]}", flush=True)
+control("p3_wide control: scrambled McKay coloring, 12 free points, is repaired", "the original coloring is a solution",
+        [sys.executable, "bench/p3_wide.py", "data/colorings42/g42_101.txt", "12", "1", "120", "--scramble"],
+        lambda c, o: "REPAIRED" in o and "recount: 0 mono K5" in o, timeout=300)
+control("p3_wide: 2-K5 coloring of K43 with only its 6 problem points free cannot be repaired",
+        "earlier exact repair (27 of 27 impossible)",
+        [sys.executable, "bench/p3_wide.py", "results/m1-p2/min2/mckay41_plus_0.txt", "6", "1", "120"],
+        lambda c, o: "IMPOSSIBLE" in o, timeout=300)
+
 # ---------------- 14. run_logged.py --limit stops the command and its child processes ----------------
 import time as _time
 _t = _time.time()

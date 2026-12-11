@@ -34,3 +34,6 @@ New items go to the end of both; work then continues with the current milestone 
       coloring of K43 is exactly 2 (open question in arXiv 2212.12630). Check whether this is known (McKay,
       Radziszowski, Exoo); is Exoo's unpublished two-K5 example one of our 2 classes?
 - [ ] P2: exact minimum for the other 652 McKay colorings (all above 2; #0 is above 12): the distribution.
+- [ ] M5 large steps: with a known solution, 12 free points are repaired in 3 s but 18 and 24 not in 90 s.
+      Measure the solve time for 12..18 free points on controls before planning repairs of 12-18 points.
+- [ ] P4: the degree bound is faster in total but not on every cube (33 of 60); look at which cubes it slows.

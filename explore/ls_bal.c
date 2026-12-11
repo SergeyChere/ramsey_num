@@ -1,8 +1,9 @@
 // Local search for a 2-coloring of K_n with no monochromatic K_5.
 // Each step: among lines that sit in some monochromatic K_5, recolor the one whose
 // flip lowers the number of mono K_5 the most (tabu list stops it undoing recent flips).
-// Usage: ./local_search n seconds seed start   (start: random | circ)
-//   circ = start from the circulant coloring of K_n with the fewest mono K_5.
+// Usage: ./ls_bal n maxsteps seconds seed      (one run per seed when seconds is tiny)
+// LS_BAL=1 (default): balanced random start, moves keep the red/blue balance when they can;
+// LS_BAL=2: balanced start, any move; LS_BAL=0: plain random start, any move (control for P5).
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -51,7 +52,11 @@ static long total_mono(void) {
 
 
 static long BEST; static long MAXSTEPS = 0;
-static int BAL = 1; static long nred;
+static int BAL = 1, MODE = 1; static long nred;
+static void plain_start(void) {
+    for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) set_color(u, v, rand() & 1);
+    nred = 0; for (int u = 0; u < n; u++) nred += __builtin_popcountll(nb[0][u]); nred /= 2;
+}
 static void balanced_start(void) {
     // random coloring, then swap colors along random pairs of lines at one vertex
     // until every red degree is within 1 of (n-1)/2 and total red is within 1 of half
@@ -67,7 +72,7 @@ static void balanced_start(void) {
 }
 static long run(double secs, int allred, int *ok) {
     memset(nb, 0, sizeof nb); memset(color, -1, sizeof color); memset(tabu, 0, sizeof tabu);
-    balanced_start();
+    if (MODE == 0) plain_start(); else balanced_start();
     long half = (long)n * (n - 1) / 4;
     long cur = total_mono(); long step = 0; clock_t t0 = clock(); BEST = cur;
     static int cu[4000], cv[4000];
@@ -98,6 +103,8 @@ static long run(double secs, int allred, int *ok) {
 }
 int main(int argc, char **argv) {
     n = atoi(argv[1]); K = 5; MAXSTEPS = atol(argv[2]); double total = atof(argv[3]); srand(atoi(argv[4]));
+    if (getenv("LS_BAL")) MODE = atoi(getenv("LS_BAL"));
+    BAL = (MODE == 1);
     clock_t t0 = clock(); int runs = 0, ok; long best = 1L << 40; long hist[8] = {0};
     while ((double)(clock() - t0) / CLOCKS_PER_SEC < total) {
         run(1e9, 0, &ok); runs++;
@@ -106,7 +113,7 @@ int main(int argc, char **argv) {
         hist[b]++;
         if (ok) { printf("n=%d: GOOD coloring found in run %d!\n", n, runs); break; }
     }
-    printf("n=%d BALANCED: %d random runs x %ld steps | best = %ld mono K5 | runs ending at 0:%ld 1-2:%ld 3-5:%ld 6-10:%ld 11-20:%ld 21-50:%ld >50:%ld\n",
-           n, runs, MAXSTEPS, best, hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6]);
+    printf("n=%d mode=%d seed=%s: %d random runs x %ld steps | best = %ld mono K5 | runs ending at 0:%ld 1-2:%ld 3-5:%ld 6-10:%ld 11-20:%ld 21-50:%ld >50:%ld\n",
+           n, MODE, argv[4], runs, MAXSTEPS, best, hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6]);
     return 0;
 }

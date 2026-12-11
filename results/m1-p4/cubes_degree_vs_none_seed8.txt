@@ -1,0 +1,33 @@
+degree: 6431 variables, 286456 clauses (1.7 s)
+no-degree: 329 variables, 274336 clauses (1.9 s)
+cube 928: degree UNSAT 0.02 s; no-degree TIMEOUT 36.39 s
+cube 1517: degree UNSAT 0.02 s; no-degree UNSAT 0.19 s
+cube 1537: degree UNSAT 0.01 s; no-degree UNSAT 0.25 s
+cube 517: degree UNSAT 0.02 s; no-degree UNSAT 0.02 s
+cube 791: degree UNSAT 2.83 s; no-degree UNSAT 4.05 s
+cube 179: degree UNSAT 0.34 s; no-degree UNSAT 0.01 s
+cube 348: degree UNSAT 0.50 s; no-degree UNSAT 3.17 s
+cube 560: degree UNSAT 0.67 s; no-degree UNSAT 0.01 s
+cube 1013: degree UNSAT 0.02 s; no-degree TIMEOUT 31.48 s
+cube 2074: degree UNSAT 0.01 s; no-degree UNSAT 0.01 s
+cube 857: degree UNSAT 2.07 s; no-degree UNSAT 22.80 s
+cube 1641: degree UNSAT 0.35 s; no-degree UNSAT 1.05 s
+cube 124: degree UNSAT 4.99 s; no-degree UNSAT 4.67 s
+cube 1880: degree UNSAT 0.60 s; no-degree UNSAT 1.14 s
+cube 1996: degree UNSAT 0.89 s; no-degree TIMEOUT 36.88 s
+cube 1856: degree UNSAT 0.57 s; no-degree TIMEOUT 30.20 s
+cube 1599: degree UNSAT 0.02 s; no-degree UNSAT 0.75 s
+cube 2027: degree UNSAT 0.01 s; no-degree UNSAT 0.01 s
+cube 2347: degree UNSAT 0.02 s; no-degree UNSAT 0.02 s
+cube 787: degree UNSAT 3.41 s; no-degree UNSAT 0.02 s
+cube 1649: degree UNSAT 0.02 s; no-degree UNSAT 0.01 s
+cube 366: degree UNSAT 0.25 s; no-degree UNSAT 0.38 s
+cube 1986: degree UNSAT 0.17 s; no-degree UNSAT 0.02 s
+cube 959: degree UNSAT 0.27 s; no-degree UNSAT 2.13 s
+cube 81: degree UNSAT 0.02 s; no-degree UNSAT 0.54 s
+cube 1092: degree UNSAT 2.70 s; no-degree UNSAT 1.24 s
+cube 2130: degree UNSAT 0.01 s; no-degree UNSAT 0.01 s
+cube 1669: degree UNSAT 0.33 s; no-degree UNSAT 0.47 s
+cube 1942: degree UNSAT 0.02 s; no-degree UNSAT 0.18 s
+cube 1552: degree UNSAT 0.02 s; no-degree UNSAT 0.45 s
+30 cubes, limit 30 s: total time with degree 21.2 s (0 timeouts), without 178.6 s (4 timeouts); answer mismatches: 0
