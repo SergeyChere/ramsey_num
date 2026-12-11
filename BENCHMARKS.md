@@ -92,6 +92,9 @@ variant and P-4 seeds 1–4, with an invariant check every 50 steps; three cases
 | Local repair of the 27 stuck colorings | none repairable with all lines at the 6 problem points free (exact SAT) | none known to us | our result |
 | The 27 stuck colorings minus one point (M2/E1) | minus a point of both K5: all 108 good, all in McKay's list, only 2 classes (#41, #255); minus a point of one K5: that K5 stays (54 of 54) | none known to us | our observation |
 | The two K5 of every stuck coloring | same color, 4 shared points, the line between the other two points has the other color: a monochromatic K6 minus one line (27 of 27) | Exoo mentioned an example with two mono K5, unpublished (arXiv 2212.12630) | our observation |
+| Symmetric encoder `src/sym_sat.py` (M2) | accepts known invariant good colorings (circulant 35 under shift 5, circulant 21 + fixed point, McKay #3 under its involution); finds SAT for them; UNSAT for K18 (k=4) and circulant 43; `--break` keeps every isomorphism class in 7 enumerated cases; DRAT proofs verified by drat-trim | R(4,4)=18; no circulant (5,5)-good on 43 (Harborth-Krause) | yes |
+| Automorphisms in McKay's list | 116 of the 656 colorings have a nontrivial automorphism: an involution with no fixed point (21 two-cycles); the other 540 have none | groups of order 1 or 2 (McKay-Radziszowski) | yes |
+| E2: 43 points, automorphism of order 7, 1 fixed point + 6 cycles of 7 | not finished: whole formula > 9 min; 786 of 2352 cubes UNSAT, 3 cubes > 60 s, 0 SAT in 10 min on 2 cores; estimate about 1 CPU-hour | none known to us | open (needs a real machine: `bench/run_e2.sh`) |
 
 Every row marked "our observation" or "our result" still needs a literature check before it is called new
 (plan item P7).

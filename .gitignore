@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 data/external/*.g6
 tests/tmp/
+ext/
+results/m2-e2/*.cnf
+results/m2-e2/*.drat

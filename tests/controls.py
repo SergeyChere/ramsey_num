@@ -179,6 +179,136 @@ for seed, extra in [(5, {}), (3, {"BS_NOISE": "10"}), (7, {"BS_STALL": "3000", "
 control("bench_search selftest: weights, ranks and bumps are consistent", "unit weights = plain counts",
         ["bin/bench_search", "selftest"], lambda c, o: c == 0 and "mismatches 0" in o)
 
+# ---------------- 13. sym_sat.py: colorings with a given symmetry (milestone M2) ----------------
+SYM = [sys.executable, "src/sym_sat.py"]
+DRAT = os.environ.get("DRAT_TRIM", "/home/claude/tools_ext/drat-trim/drat-trim")   # github.com/marijnheule/drat-trim
+
+
+def relabel(n, p, starts, offset=0):
+    """new labels: the cycles of permutation p that start at `starts`, walked along p, one after another"""
+    new, base = [None] * n, offset
+    for s0 in starts:
+        x, t = s0, 0
+        while True:
+            new[x] = base + t; t += 1; x = p[x]
+            if x == s0:
+                break
+        base += t
+    return new
+
+
+def relabeled_matrix(path, n_total, n, is_red, new, extra=None):
+    R = [[False] * n_total for _ in range(n_total)]
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                R[new[i]][new[j]] = is_red(i, j)
+    if extra:
+        extra(R)
+    return write_matrix(path, n_total, lambda i, j: R[i][j])
+
+
+# circulant 35 (red differences below), shift by 5 has order 7: five 7-cycles
+c35 = circ(35, {1, 5, 8, 12, 13, 14, 15, 16, 17})
+m35 = relabeled_matrix(f"{TMP}/c35_7x5.txt", 35, 35, c35, relabel(35, [(x + 5) % 35 for x in range(35)], range(5)))
+control("sym_sat: circulant 35 is a good coloring", "independent verifier", V + [m35], lambda c, o: c == 0)
+control("sym_sat encoder accepts circulant 35 under shift by 5 (7x5)", "known good invariant coloring",
+        SYM + ["35", "5", "7x5", "--check-matrix", m35], lambda c, o: "MODEL-OK" in o)
+# circulant 21 (shift by 3: three 7-cycles) plus a point fixed by the shift, joined by one color per cycle
+c21 = circ(21, {1, 2, 3, 5, 6, 7}); lab21 = relabel(21, [(x + 3) % 21 for x in range(21)], range(3), offset=1)
+m22 = None
+for bits in range(8):
+    def join(R, bits=bits):
+        for i in range(21):
+            R[0][i + 1] = R[i + 1][0] = bool(bits >> (i // 7) & 1)
+    path = relabeled_matrix(f"{TMP}/c21p1_1x1_7x3.txt", 22, 21, c21, lab21, join)
+    if run(V + ["--quiet", path])[0] == 0:
+        m22 = path; break
+results.append((m22 is not None, "sym_sat: circulant 21 + fixed point has a good joining", "found by trying all 8", f"bits {bits}"))
+print(f"[{'PASS' if m22 else 'FAIL'}] {results[-1][1]}", flush=True)
+if m22:
+    control("sym_sat encoder accepts 21 + fixed point (1x1,7x3)", "known good invariant coloring",
+            SYM + ["22", "5", "1x1,7x3", "--check-matrix", m22], lambda c, o: "MODEL-OK" in o)
+# McKay's coloring #3 has an involution with 21 two-cycles
+try:
+    import pynauty
+    sys.path.insert(0, "src"); from deg24b import parse_g6
+    for idx, line in enumerate(open("data/external/r55_42some.g6")):
+        if idx == 3:
+            n3, a3 = parse_g6(line); break
+    g3 = pynauty.Graph(n3, adjacency_dict={i: [j for j in range(n3) if j != i and a3[i][j]] for i in range(n3)})
+    p3 = pynauty.autgrp(g3)[0][0]
+    seen, starts = set(), []
+    for x in range(n3):
+        if x not in seen:
+            starts.append(x); seen |= {x, p3[x]}
+    mk = relabeled_matrix(f"{TMP}/mckay3_2x21.txt", 42, 42, lambda i, j: bool(a3[i][j]), relabel(42, p3, starts))
+    control("sym_sat encoder accepts McKay #3 under its involution (2x21)", "McKay-Radziszowski list",
+            SYM + ["42", "5", "2x21", "--check-matrix", mk], lambda c, o: "MODEL-OK" in o)
+except Exception as e:
+    results.append((False, "sym_sat: McKay #3 model check", "McKay-Radziszowski list", repr(e)))
+# negative model checks
+rows = open(m35).read().split()
+flip = [list(r) for r in rows]; flip[0][1] = flip[1][0] = "B" if flip[0][1] == "R" else "R"
+open(f"{TMP}/c35_flip.txt", "w").write("".join("".join(r) + "\n" for r in flip))
+control("sym_sat encoder rejects a matrix with one line changed (not invariant)", "by construction",
+        SYM + ["35", "5", "7x5", "--check-matrix", f"{TMP}/c35_flip.txt"], lambda c, o: "MODEL-FAIL: not invariant" in o)
+allred = write_matrix(f"{TMP}/allred35.txt", 35, lambda i, j: True)
+control("sym_sat encoder rejects all-red K35 (clauses violated)", "C(35,5) red K5",
+        SYM + ["35", "5", "7x5", "--check-matrix", allred], lambda c, o: "MODEL-FAIL" in o and "clauses violated" in o)
+# solver: known SAT and known UNSAT instances
+for args, basis in [(["35", "5", "7x5"], "circulant 35 above"),
+                    (["35", "5", "7x5", "--break", "--degree", "10", "24"], "circulant 35 above; degree bound from R(4,5)=25"),
+                    (["22", "5", "1x1,7x3", "--break"], "21 + fixed point above")]:
+    control(f"sym_sat finds a coloring: {' '.join(args)}", basis,
+            SYM + args + ["--out", f"{TMP}/sym_out.txt"], lambda c, o: "-> SAT" in o and "0 mono K5" in o)
+for args, basis in [(["18", "4", "18x1"], "R(4,4)=18"),
+                    (["43", "5", "43x1", "--break"], "no circulant (5,5)-good coloring on 43 points (Harborth-Krause; our circulant search)")]:
+    proof = f"{TMP}/sym_{args[0]}_{args[2]}.drat"
+    control(f"sym_sat proves none: {' '.join(args)}", basis, SYM + args + ["--proof", proof], lambda c, o: "-> UNSAT" in o)
+    if os.path.exists(DRAT):
+        control(f"drat-trim verifies the proof for {' '.join(args)}", "independent proof checker",
+                [DRAT, proof + ".cnf", proof, "-t", "300"], lambda c, o: "s VERIFIED" in o)
+if os.path.exists(DRAT):
+    control("drat-trim rejects a fake proof for a satisfiable formula", "circulant 41 exists",
+            ["bash", "-c", f"{sys.executable} src/sym_sat.py 41 5 41x1 --proof {TMP}/c41 --out {TMP}/sym_out.txt >/dev/null; "
+                           f"echo 0 > {TMP}/fake.drat; {DRAT} {TMP}/c41.cnf {TMP}/fake.drat -t 60"], lambda c, o: "s NOT VERIFIED" in o)
+# symmetry breaking keeps every class: same isomorphism classes with and without --break
+import re as _re
+def classes(args, env=None):
+    p = subprocess.run(SYM + args + ["--count"], capture_output=True, text=True, timeout=300, env=env)
+    out = p.stdout + p.stderr
+    m = _re.search(r"(\d+) solutions, (\d+) classes .* hash (\w+)", out)
+    return (int(m.group(1)), int(m.group(2)), m.group(3)) if m else None
+for args in [["14", "4", "7x2"], ["11", "4", "1x1,5x2"], ["13", "4", "1x1,3x4", "--degree", "4", "8"], ["15", "5", "1x1,7x2"],
+             ["12", "4", "3x4"], ["10", "5", "1x1,3x3"], ["9", "4", "1x1,2x4"]]:
+    a, b = classes(args), classes(args + ["--break"])
+    ok = a is not None and b is not None and a[1] > 1 and a[1:] == b[1:] and b[0] < a[0]
+    results.append((ok, f"--break keeps all classes: {' '.join(args)}", "enumeration + nauty", f"without {a}, with {b}"))
+    print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
+# rule (d) of --break (sorting cycles) is active and keeps every class
+for args in [["12", "4", "3x4"], ["10", "5", "1x1,3x3"]]:
+    a, b = classes(args + ["--break"], env=dict(os.environ, SYM_NO_D="1")), classes(args + ["--break"])
+    ok = a is not None and b is not None and a[1:] == b[1:] and b[0] < a[0]
+    results.append((ok, f"--break rule (d) is active and keeps all classes: {' '.join(args)}", "enumeration + nauty", f"without (d) {a}, with (d) {b}"))
+    print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
+# the degree bound is enforced
+code, out = run(SYM + ["14", "4", "7x2", "--degree", "6", "7", "--out", f"{TMP}/deg67.txt"])
+degs = [r.count("R") for r in open(f"{TMP}/deg67.txt").read().split()] if "-> SAT" in out else []
+results.append((bool(degs) and min(degs) >= 6 and max(degs) <= 7, "sym_sat --degree 6 7 is enforced", "brute-force degree count", f"degrees {sorted(set(degs))}"))
+print(f"[{'PASS' if results[-1][0] else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
+
+# ---------------- 14. run_logged.py --limit stops the command and its child processes ----------------
+import time as _time
+_t = _time.time()
+code, out = run([sys.executable, "tools/run_logged.py", "--tag", "controls", "--note", "limit self-test", "--limit", "2", "--",
+                 "bash", "-c", "sleep 30 & sleep 30; wait"], timeout=60)
+left = subprocess.run(["pgrep", "-f", "sleep 30"], capture_output=True, text=True).stdout.strip()
+ok = code == 124 and _time.time() - _t < 10 and not left
+results.append((ok, "run_logged --limit stops a command with child processes", "by construction",
+                f"exit {code}, {(_time.time() - _t):.1f} s, leftover processes: {left or 'none'}"))
+print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
+
 # ---------------- summary ----------------
 passed = sum(ok for ok, *_ in results)
 print(f"\n{passed} of {len(results)} controls passed")

@@ -29,6 +29,8 @@ Benchmarks, the baseline and a comparison of our checks with known results: [BEN
 data/external/fetch.sh                       # McKay's catalogues (r55_42some.g6, r45_24.g6)
 tools/run_logged.py --tag controls -- python3 tests/controls.py
 python3 src/verify_coloring.py FILE --k 5    # independent check of any coloring
+python3 src/sym_sat.py 43 5 1x1,7x6 --degree 18 24 --break   # colorings with a given symmetry (M2)
+bench/run_e2.sh                              # E2 on a real machine: all cubes, then a DRAT-checked run
 ```
 
 Project rules are in [CLAUDE.md](CLAUDE.md); ideas and re-checks waiting their turn are in [BACKLOG.md](BACKLOG.md).

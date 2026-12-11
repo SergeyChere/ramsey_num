@@ -34,3 +34,10 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | V2 = V1 + incremental counts, held-out seeds 21–100 | 26/80, 8.7 CPU-s per success (10.0× baseline); identical to V1 | valid |
 | 2026-12-11 | M2/E1: stuck 43 colorings minus each problem point (`bench/e1_neighbors.py` + `bench/coverage.py`) | core removed: 108 good, McKay #41 and #255 only; apex removed: 54 bad | valid |
 | 2026-12-11 | `bench/keep_one.py`: structure of the 2 K5 and repair keeping one K5 | K6 minus one line in 27 of 27; keep-one repair impossible in 27 of 27 | valid |
+| 2026-12-11 | `src/sym_sat.py` controls: n=17 k=4 and n=41 circulant SAT; n=18 k=4 and n=43 circulant UNSAT | as expected | valid |
+| 2026-12-11 | Positive control 42 points, involution 2x21 (McKay #3 has one), full SAT search | not finished in 360 s (killed by an outer timeout, so missing from runs.jsonl); replaced by a model check | did not finish |
+| 2026-12-11 | E2 whole formula, plain encoding | not finished in 560 s (killed by an outer timeout, missing from runs.jsonl) | did not finish |
+| 2026-12-11 | `tools/run_logged.py --limit`: unfinished runs are journaled; the whole process group is stopped | self-test passes (control 14) | fixed |
+| 2026-12-11 | E2 with degree bound 18..24 and symmetry breaking (a)-(c) | not finished in 540 s | did not finish |
+| 2026-12-11 | E2 cube sample (12 random cubes, fresh solver) | all UNSAT, mean 1.2 s per cube | estimate |
+| 2026-12-11 | E2 all cubes with rule (d), 2 processes, 60 s per cube, 10 min | 786 of 2352 UNSAT, 3 timeouts (cubes 233, 492, 737), 0 SAT | partial |

@@ -20,3 +20,11 @@ New items go to the end of both; work then continues with the current milestone 
 - [ ] The 43-point near-misses are McKay colorings #41 and #255 plus one point (M2/E1). Compute exactly the
       fewest mono K5 when one point is added to each of the 656 colorings: if it is never below 2, every
       43-point coloring that contains a McKay coloring has at least 2 mono K5 (related to M1/P2).
+- [ ] 116 of McKay's 656 colorings have an involution with no fixed point (21 two-cycles). Check the
+      literature; then the 2x21 search at 42 points (441 line orbits) as a benchmark with known solutions:
+      how many of the 116 does a full search find, and are there others? (did not finish in 6 min here)
+- [ ] E2: three cubes took over 60 s (233, 492, 737); see what makes them hard (inner patterns 010/101).
+- [ ] Literature: Lieby and McKay (unpublished, 2014, cited in arXiv 1703.08768) - any (5,5,42)-graph
+      outside the 656 shares no 37-point subgraph with them. Relate to our coverage and near-miss results.
+- [ ] Literature: results on (5,5,43)-graphs with a nontrivial automorphism (prime order p), before E2/E3
+      are called new.
