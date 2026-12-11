@@ -26,3 +26,6 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | `deg24.py`, `deg24b.py` counting test, degree 24 at n=42 | 0 of 5000 catalogue graphs excluded | valid: the method is too weak |
 | 2026-12-11 | `baseline45.py`, `fixed45.py` R(4,5) n=25 by degree | not finished in 280 s | open |
 | 2026-12-11 | `glue_lex.py` with lex ordering of the blue group | Paley control OK; McKay control and real case not finished in 450 s | valid encoding; too slow in this form |
+| 2026-12-11 | P-1 diagnosis: best states of seeds 1–20 (`BENCH_DUMP_BEST`), `bench/analyze_states.py` | traps at 6 and 32 mono K5; 8 distinct states | valid; runs reproduce the baseline exactly (not via run_logged) |
+| 2026-12-11 | `bench/repair_variants.py` on the 12 six-states | inside: impossible for all; touch: no answer (solver ignored the time limit, switched to Glucose4) | inside valid; touch open |
+| 2026-12-11 | P-1 parameter sweep (`bench/sweep.sh`), validation on seeds 21–100 | 10% random moves: 26/80 vs 6/80 | valid, see BENCHMARKS.md |

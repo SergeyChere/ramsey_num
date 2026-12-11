@@ -12,16 +12,45 @@ budgets and must give the same answers.
 
 Add a column for every new measured version; keep the baseline column unchanged.
 
-| ID | Benchmark | Protocol | Baseline 2026-12-11 (e93b07f) | Goal |
-| --- | --- | --- | --- | --- |
-| P-1 | 42 points, start: good circulant K41 + greedy new point | `bench/run_baseline.py p1 50000`, seeds 1–20 | 3 of 20 reach 0 mono K5; steps to solution median 44 476 (29 325–44 563); the rest stop at 6 (12 runs) or 32 (5 runs); 4.6 CPU-s per run | 10× faster |
-| P-2 | 42 points, uniformly random start | `run_baseline.py p2 200000`, seeds 1–20 | 0 of 20; best reached median 92 mono K5 (89–98); 37.3 CPU-s per run | first success |
-| P-3 | Coverage of McKay's 328 colorings (up to relabeling and color swap) | `bench/coverage.py` on the P-1 colorings | 3 distinct classes in 92.8 CPU-s; all-time 9 of 328; none outside the list | all 328; one outside the list = discovery |
-| P-4 | 43 points, start: one of the 30 best circulant K43 | `run_baseline.py p4 150000`, seeds 1–20 | 0 of 20 reach 0; 16 stop at exactly 2 mono K5, 4 at 125–130; 14.1 CPU-s per run | 1 = new observation, 0 = discovery |
-| T-1 | R(4,4) = 18: no good K18 | `src/ramsey_sat.py 4 4 18` | 0.97 s, UNSAT | regression check |
-| T-2 | R(4,5) = 25: no good K25 | `src/ramsey_sat.py 4 5 25`, limit 300 s | not finished in 300 s | prove it; then under 1 hour on 2 cores |
-| T-3 | One-point extension of all 656 McKay colorings | `src/ext_all.py` | 0 of 656 extend; 2.1 s in total | done |
-| T-4 | Gluing control: McKay coloring, degree-22 point and its red group fixed, 19 points free (a solution exists) | `src/glue_lex.py mckay`, limit 450 s | not finished in 450 s | under 60 s (100×) |
+| ID | Benchmark | Protocol | Baseline 2026-12-11 (e93b07f) | V1: 10% random moves (`BS_NOISE=10`) | Goal |
+| --- | --- | --- | --- | --- | --- |
+| P-1 | 42 points, start: good circulant K41 + greedy new point | `bench/run_baseline.py p1 50000`, seeds 1–20 | 3 of 20 reach 0 mono K5; steps to solution median 44 476 (29 325–44 563); the rest stop at 6 (12 runs) or 32 (5 runs); 4.6 CPU-s per run | 8 of 20. Held-out seeds 21–100: 26 of 80 vs 6 of 80 for the baseline (Fisher p = 0.0001); 22.6 CPU-s per good coloring vs 87.1 (3.9×) | 10× faster |
+| P-2 | 42 points, uniformly random start | `run_baseline.py p2 200000`, seeds 1–20 | 0 of 20; best reached median 92 mono K5 (89–98); 37.3 CPU-s per run | 0 of 20; best reached median 105 (worse than baseline) | first success |
+| P-3 | Coverage of McKay's 328 colorings (up to relabeling and color swap) | `bench/coverage.py` on the P-1 colorings | 3 distinct classes in 92.8 CPU-s; all-time 9 of 328; none outside the list | 26 colorings from the held-out runs: 21 distinct classes; all-time 40 of 328; none outside the list | all 328; one outside the list = discovery |
+| P-4 | 43 points, start: one of the 30 best circulant K43 | `run_baseline.py p4 150000`, seeds 1–20 | 0 of 20 reach 0; 16 stop at exactly 2 mono K5, 4 at 125–130; 14.1 CPU-s per run | unchanged: 16 of 20 stop at exactly 2; the others at 132–147 | 1 = new observation, 0 = discovery |
+| T-1 | R(4,4) = 18: no good K18 | `src/ramsey_sat.py 4 4 18` | 0.97 s, UNSAT | — | regression check |
+| T-2 | R(4,5) = 25: no good K25 | `src/ramsey_sat.py 4 5 25`, limit 300 s | not finished in 300 s | — | prove it; then under 1 hour on 2 cores |
+| T-3 | One-point extension of all 656 McKay colorings | `src/ext_all.py` | 0 of 656 extend; 2.1 s in total | — | done |
+| T-4 | Gluing control: McKay coloring, degree-22 point and its red group fixed, 19 points free (a solution exists) | `src/glue_lex.py mckay`, limit 450 s | not finished in 450 s | — | under 60 s (100×) |
+
+## Experiments on P-1, 2026-12-11
+
+Why runs fail (`bench/analyze_states.py` on the 17 failed baseline seeds, best states in `results/p1-diagnosis/best/`):
+
+- 5 runs stop at 32 mono K5: the new 42nd point lies in 24–26 of them; its greedily colored lines are the trap.
+- 12 runs stop at 6 mono K5 spread over 19–21 points, with two pairs of K5 sharing 4 points each (as at 43 points).
+- All 17 failures are only 8 distinct states up to relabeling and color swap.
+- Exact repair with only the lines among the problem points free is impossible for all 12 six-states;
+  with every line touching them free (about 600 lines) the solver does not finish in 15 s.
+
+Variants on seeds 1–20 (50 000 steps; `bench/sweep.sh`, raw results in `results/p1-tuning/`):
+
+| Variant | Parameters | Successes of 20 |
+| --- | --- | --- |
+| Baseline | 3% random moves, tabu 3–24 steps | 3 |
+| Restart when stuck 5000 / 2000 steps | `BS_STALL`, `BS_KICK=1` | 1 / 0 |
+| Kick 8 lines after 2000 stuck steps | `BS_KICK=2 BS_KICKN=8` | 2 |
+| Kick 4 lines after 1000 stuck steps | `BS_KICK=2 BS_KICKN=4` | 4 |
+| Best of 10 greedy attachments of the new point | `BS_GTRIES=10` | 0 |
+| Longer tabu, 10–49 steps | `BS_TMIN=10 BS_TRANGE=40` | 5 |
+| 1% random moves | `BS_NOISE=1` | 0 |
+| 6% / 8% / 10% / 12% random moves | `BS_NOISE` | 5 / 4 / 8 / 6 |
+| 15% / 20% / 30% random moves | `BS_NOISE` | 3 / 1 / 0 |
+| 10% or 15% random moves with longer tabu | both | 0 / 0 |
+
+The winner was chosen on seeds 1–20 and confirmed on seeds 21–100, which were not used for tuning
+(`results/p1-validation/`). It helps only near a solution: from a random start (P-2) it is worse,
+and at 43 points (P-4) the wall of 2 mono K5 does not move.
 
 ## Our checks against known results
 
@@ -32,8 +61,8 @@ Add a column for every new measured version; keep the baseline column unchanged.
 | R(4,4) = 18 | good K17 found, K18 UNSAT in 0.97 s | Greenwood, Gleason 1955 | yes |
 | Critical (4,4) coloring of K17 | exactly 1 circulant coloring: Paley, red steps 1, 2, 4, 8 | Paley(17) is the unique one | yes |
 | Fewest mono K4 on 18 points | local search reaches 9 (674 runs), never fewer | exactly 9 (Piwakowski, Radziszowski 2001) | yes |
-| R(5,5) ≥ 43 | 10 good K42 colorings found, all pass the independent verifier | Exoo 1989 | yes |
-| Our K42 colorings vs McKay's list | all 10 are in the list (9 distinct classes) | McKay, Radziszowski: 656 known | yes |
+| R(5,5) ≥ 43 | 81 good K42 colorings found, all pass the independent verifier | Exoo 1989 | yes |
+| Our K42 colorings vs McKay's list | all 81 are in the list (40 distinct classes of 328) | McKay, Radziszowski: 656 known | yes |
 | One-point extension of the 656 | none extends (exact SAT) | none extends (McKay, Radziszowski) | yes |
 | List closed under one-line recoloring | 4080 recolorings stay good, all are in the list | consistent with McKay's conjecture that the list is complete | consistent |
 | Circulant good colorings, K5 forbidden | 41 points: 10 (step 1 red); 42, 43, 44, 45 points: 0 | the 656 have at most 2 automorphisms, so none is circulant | consistent |

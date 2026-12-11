@@ -94,10 +94,26 @@ static long start42(int which) {
         if (a < b || (a == b && (rand() & 1))) set_color(w, 41, 0); }
     return total_mono();
 }
+static int keep_best = 0; static int bestcolor[64][64];  // snapshot of the best state (no effect on the random sequence)
+// Search parameters, read from the environment; the defaults are exactly the baseline algorithm.
+static int P_TMIN = 3, P_TRANGE = 22, P_NOISE = 3, P_KICK = 0, P_KICKN = 8, P_GTRIES = 1;
+static long P_STALL = 0; static int restart_mode = 0; static long restarts_done = 0;
+static long envl(const char *k, long d) { const char *v = getenv(k); return v ? atol(v) : d; }
+static long start42(int which);
+static void kick(void) {  // recolor P_KICKN random lines that sit in some mono K5
+    static int ku[4000], kv[4000]; int m = 0;
+    for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) if (k5_through(color[u][v], u, v)) { ku[m] = u; kv[m] = v; m++; }
+    for (int t = 0; t < P_KICKN && m > 0; t++) { int r = rand() % m; set_color(ku[r], kv[r], 1 - color[ku[r]][kv[r]]); }
+}
 static long search(long maxsteps, long cur, long *beststep) {
-    static int cu[4000], cv[4000]; long step = 0, best = cur; *beststep = 0;
+    static int cu[4000], cv[4000]; long step = 0, best = cur, last = 0, local = cur; *beststep = 0;
     while (cur > 0 && step < maxsteps) {
         step++;
+        if (P_STALL > 0 && step - last > P_STALL && P_KICK > 0) {   // stuck: restart or kick
+            if (P_KICK == 1 && restart_mode == 1) cur = start42(rand() % 10);
+            else { kick(); cur = total_mono(); }
+            restarts_done++; last = step; local = cur;
+        }
         int bu = -1, bv = -1, bd = 1 << 30, nc = 0, ties = 0;
         for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
             int c = color[u][v]; int lose = k5_through(c, u, v);
@@ -108,10 +124,12 @@ static long search(long maxsteps, long cur, long *beststep) {
             if (d < bd) { bd = d; bu = u; bv = v; ties = 1; }
             else if (d == bd && rand() % (++ties) == 0) { bu = u; bv = v; }
         }
-        if (bu < 0 || rand() % 100 < 3) { int r = rand() % nc; bu = cu[r]; bv = cv[r];
+        if (nc == 0) break;
+        if (bu < 0 || rand() % 100 < P_NOISE) { int r = rand() % nc; bu = cu[r]; bv = cv[r];
             bd = k5_through(1 - color[bu][bv], bu, bv) - k5_through(color[bu][bv], bu, bv); }
-        set_color(bu, bv, 1 - color[bu][bv]); tabu[bu][bv] = step + 3 + rand() % 22; cur += bd;
-        if (cur < best) { best = cur; *beststep = step; }
+        set_color(bu, bv, 1 - color[bu][bv]); tabu[bu][bv] = step + P_TMIN + rand() % P_TRANGE; cur += bd;
+        if (cur < local) { local = cur; last = step; }
+        if (cur < best) { best = cur; *beststep = step; if (keep_best) memcpy(bestcolor, color, sizeof color); }
     }
     return best;
 }
@@ -158,10 +176,18 @@ int main(int argc, char **argv) {
     const char *mode = argv[1];
     if (!strcmp(mode, "rank43")) { n = 43; rank_circ43(30); for (int i = 0; i < ntop; i++) printf("%u\n", top[i]); return 0; }
     int seed = atoi(argv[2]); long budget = atol(argv[3]); const char *out = NULL;
+    P_TMIN = envl("BS_TMIN", 3); P_TRANGE = envl("BS_TRANGE", 22); P_NOISE = envl("BS_NOISE", 3);
+    P_STALL = envl("BS_STALL", 0); P_KICK = envl("BS_KICK", 0); P_KICKN = envl("BS_KICKN", 8); P_GTRIES = envl("BS_GTRIES", 1);
     srand(seed);
     long start = 0, bs = 0, best; int which = -1; clock_t t0 = clock();
     if (!strcmp(mode, "p1")) {
-        n = 42; which = rand() % 10; start = start42(which);
+        n = 42; which = rand() % 10; start = start42(which); restart_mode = 1;
+        if (P_GTRIES > 1) {  // several greedy attachments of the new point, keep the best
+            static int sc[64][64]; static uint64_t snb[2][64]; long sb = start;
+            memcpy(sc, color, sizeof color); memcpy(snb, nb, sizeof nb);
+            for (int t = 1; t < P_GTRIES; t++) { long x = start42(which); if (x < sb) { sb = x; memcpy(sc, color, sizeof color); memcpy(snb, nb, sizeof nb); } }
+            memcpy(color, sc, sizeof color); memcpy(nb, snb, sizeof nb); memset(tabu, 0, sizeof tabu); start = sb;
+        }
         if (argc > 4) out = argv[4];
     } else if (!strcmp(mode, "p2")) {
         n = 42; memset(nb, 0, sizeof nb); memset(color, -1, sizeof color); memset(tabu, 0, sizeof tabu);
@@ -173,10 +199,13 @@ int main(int argc, char **argv) {
         n = 43; which = rand() % ntop; build_circ43(top[which]); start = total_mono();
         if (argc > 5) out = argv[5];
     } else { fprintf(stderr, "unknown mode %s\n", mode); return 2; }
+    const char *dump = getenv("BENCH_DUMP_BEST"); keep_best = dump != NULL;
+    if (keep_best) memcpy(bestcolor, color, sizeof color);
     best = search(budget, start, &bs);
+    if (dump) { FILE *f = fopen(dump, "w"); if (f) { for (int u = 0; u < n; u++) { for (int v = 0; v < n; v++) fputc(u == v ? '-' : (bestcolor[u][v] == 0 ? 'R' : 'B'), f); fputc('\n', f); } fclose(f); } }
     double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
-    printf("{\"mode\":\"%s\",\"seed\":%d,\"n\":%d,\"start_choice\":%d,\"start\":%ld,\"best\":%ld,\"steps_to_best\":%ld,\"budget\":%ld,\"cpu_secs\":%.2f}\n",
-           mode, seed, n, which, start, best, bs, budget, secs);
+    printf("{\"mode\":\"%s\",\"seed\":%d,\"n\":%d,\"start_choice\":%d,\"start\":%ld,\"best\":%ld,\"steps_to_best\":%ld,\"budget\":%ld,\"cpu_secs\":%.2f,\"params\":\"tmin=%d trange=%d noise=%d stall=%ld kick=%d kickn=%d gtries=%d\",\"restarts\":%ld}\n",
+           mode, seed, n, which, start, best, bs, budget, secs, P_TMIN, P_TRANGE, P_NOISE, P_STALL, P_KICK, P_KICKN, P_GTRIES, restarts_done);
     if (best == 0 && out) save(out);
     return 0;
 }
