@@ -134,6 +134,165 @@ static long search(long maxsteps, long cur, long *beststep) {
     return best;
 }
 
+
+// ---------- weighted search: every monochromatic K5 carries a weight (starts at 1) ----------
+// Objective = sum of the weights of the current mono K5. At a local minimum of that sum the
+// weights of all current mono K5 grow by 1 ("breakout"); every P_WSMOOTH bumps, all raised
+// weights drop by 1 (smoothing). The true count of mono K5 is tracked separately.
+static int P_WEIGHTED = 0, P_WSMOOTH = 0;
+static long binom[65][6];
+static uint32_t *W[2];
+static uint32_t *raised; static long nraised = 0, raised_cap = 0;   // entries with weight > 1, packed (color << 20) | rank
+static long bumps = 0, wflips = 0;
+static void winit(void) {
+    for (int i = 0; i <= 64; i++) { binom[i][0] = 1; for (int k = 1; k <= 5; k++) binom[i][k] = i == 0 ? 0 : binom[i - 1][k - 1] + binom[i - 1][k]; }
+    long N = binom[n][5];
+    for (int c = 0; c < 2; c++) { W[c] = malloc(N * sizeof(uint32_t)); for (long i = 0; i < N; i++) W[c][i] = 1; }
+    raised_cap = 1 << 16; raised = malloc(raised_cap * sizeof(uint32_t));
+}
+static inline uint32_t rank5(int a, int b, int c, int d, int e) {   // any order in, colex rank of the sorted set out
+    int x[5] = {a, b, c, d, e};
+    for (int i = 1; i < 5; i++) { int t = x[i], j = i - 1; while (j >= 0 && x[j] > t) { x[j + 1] = x[j]; j--; } x[j + 1] = t; }
+    return (uint32_t)(binom[x[0]][1] + binom[x[1]][2] + binom[x[2]][3] + binom[x[3]][4] + binom[x[4]][5]);
+}
+static long wsum_through(int col, int u, int v) {   // sum of weights of the col-colored K5 through u and v
+    uint64_t m = nb[col][u] & nb[col][v]; long s = 0;
+    while (m) {
+        int a = __builtin_ctzll(m); m &= m - 1;
+        uint64_t mb = m & nb[col][a];
+        while (mb) {
+            int b = __builtin_ctzll(mb); mb &= mb - 1;
+            uint64_t mc = mb & nb[col][b];
+            while (mc) { int c = __builtin_ctzll(mc); mc &= mc - 1; s += W[col][rank5(u, v, a, b, c)]; }
+        }
+    }
+    return s;
+}
+static void bump_all(void) {   // weight +1 for every current mono K5
+    for (int col = 0; col < 2; col++)
+        for (int a = 0; a < n; a++) {
+            uint64_t ma = nb[col][a] & ~((2ULL << a) - 1);
+            while (ma) { int b = __builtin_ctzll(ma); ma &= ma - 1;
+                uint64_t mb = ma & nb[col][b];
+                while (mb) { int c = __builtin_ctzll(mb); mb &= mb - 1;
+                    uint64_t mc = mb & nb[col][c];
+                    while (mc) { int d = __builtin_ctzll(mc); mc &= mc - 1;
+                        uint64_t md = mc & nb[col][d];
+                        while (md) { int e = __builtin_ctzll(md); md &= md - 1;
+                            uint32_t r = rank5(a, b, c, d, e);
+                            if (W[col][r] == 1) {
+                                if (nraised == raised_cap) { raised_cap *= 2; raised = realloc(raised, raised_cap * sizeof(uint32_t)); }
+                                raised[nraised++] = ((uint32_t)col << 20) | r;
+                            }
+                            W[col][r]++;
+                        } } } }
+        }
+    bumps++;
+    if (P_WSMOOTH > 0 && bumps % P_WSMOOTH == 0) {   // smoothing: every raised weight drops by 1
+        long k = 0;
+        for (long i = 0; i < nraised; i++) { uint32_t e = raised[i]; int col = e >> 20; uint32_t r = e & 0xFFFFF;
+            if (--W[col][r] > 1) raised[k++] = e; }
+        nraised = k;
+    }
+}
+static long search_weighted(long maxsteps, long cur, long *beststep) {
+    static int cu[4000], cv[4000]; long step = 0, best = cur; *beststep = 0;
+    while (cur > 0 && step < maxsteps) {
+        step++;
+        int bu = -1, bv = -1, nc = 0, ties = 0; long bdw = 1L << 60, bdc = 0;
+        for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
+            int c = color[u][v]; int lose = k5_through(c, u, v);
+            if (!lose) continue;
+            cu[nc] = u; cv[nc] = v; nc++;
+            if (tabu[u][v] > step) continue;
+            long dw = wsum_through(1 - c, u, v) - wsum_through(c, u, v);
+            if (dw < bdw) { bdw = dw; bu = u; bv = v; ties = 1; bdc = k5_through(1 - c, u, v) - lose; }
+            else if (dw == bdw && rand() % (++ties) == 0) { bu = u; bv = v; bdc = k5_through(1 - c, u, v) - lose; }
+        }
+        if (nc == 0) break;
+        if (rand() % 100 < P_NOISE) {   // random walk move
+            int r = rand() % nc; bu = cu[r]; bv = cv[r];
+            bdc = k5_through(1 - color[bu][bv], bu, bv) - k5_through(color[bu][bv], bu, bv);
+        } else if (bu < 0 || bdw >= 0) {  // local minimum of the weighted objective: raise weights, no flip
+            bump_all(); continue;
+        }
+        set_color(bu, bv, 1 - color[bu][bv]); tabu[bu][bv] = step + P_TMIN + rand() % P_TRANGE; cur += bdc; wflips++;
+        if (cur < best) { best = cur; *beststep = step; if (keep_best) memcpy(bestcolor, color, sizeof color); }
+    }
+    return best;
+}
+// self-test: with all weights 1, weighted sums must equal the plain counts; ranks must be distinct
+static int selftest(void) {
+    n = 42; srand(5); memset(nb, 0, sizeof nb); memset(color, -1, sizeof color);
+    for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) set_color(u, v, rand() & 1);
+    winit(); int bad = 0;
+    for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) for (int c = 0; c < 2; c++)
+        if (wsum_through(c, u, v) != k5_through(c, u, v)) bad++;
+    long N = binom[n][5]; char *seen = calloc(N, 1); long dup = 0, out = 0;
+    for (int a = 0; a < n; a++) for (int b = a + 1; b < n; b++) for (int c = b + 1; c < n; c++) for (int d = c + 1; d < n; d++) for (int e = d + 1; e < n; e++) {
+        uint32_t r = rank5(e, c, a, d, b); if (r >= N) out++; else if (seen[r]++) dup++; }
+    long tm = total_mono(); bump_all(); long after = 0;
+    for (int c = 0; c < 2; c++) for (long i = 0; i < N; i++) after += W[c][i] - 1;
+    printf("selftest: sum/count mismatches %d, rank duplicates %ld, out of range %ld, bump raised %ld weights for %ld mono K5\n", bad, dup, out, after, tm);
+    return (bad || dup || out || after != tm) ? 1 : 0;
+}
+
+
+// ---------- incremental bookkeeping (BS_FAST=1): same trajectory, cheaper steps ----------
+// lose[u][v] = number of mono K5 that contain line (u,v) in its current color. Recomputing it for
+// all 861 lines every step is what the plain search does; here it is updated only for the lines
+// of the K5 destroyed or created by a flip. Iteration order and random calls are unchanged.
+static int P_FAST = 0, P_CHECK = 0; static int lose[64][64];
+static void lose_init(void) {
+    for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) lose[u][v] = lose[v][u] = k5_through(color[u][v], u, v);
+}
+static void k5_update(int col, int u, int v, int delta) {   // every col-colored K5 through (u,v): its 10 lines += delta
+    uint64_t m = nb[col][u] & nb[col][v];
+    while (m) { int a = __builtin_ctzll(m); m &= m - 1;
+        uint64_t mb = m & nb[col][a];
+        while (mb) { int b = __builtin_ctzll(mb); mb &= mb - 1;
+            uint64_t mc = mb & nb[col][b];
+            while (mc) { int c = __builtin_ctzll(mc); mc &= mc - 1;
+                int p[5] = {u, v, a, b, c};
+                for (int i = 0; i < 5; i++) for (int j = i + 1; j < 5; j++) { lose[p[i]][p[j]] += delta; lose[p[j]][p[i]] += delta; }
+            } } }
+}
+static void flip_fast(int u, int v) { int c = color[u][v]; k5_update(c, u, v, -1); set_color(u, v, 1 - c); k5_update(1 - c, u, v, +1); }
+static long lose_check(void) { long bad = 0;
+    for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) if (lose[u][v] != k5_through(color[u][v], u, v)) bad++;
+    return bad; }
+static long check_fail = 0;
+static long search_fast(long maxsteps, long cur, long *beststep) {
+    static int cu[4000], cv[4000]; long step = 0, best = cur, last = 0, local = cur; *beststep = 0;
+    lose_init();
+    while (cur > 0 && step < maxsteps) {
+        step++;
+        if (P_STALL > 0 && step - last > P_STALL && P_KICK > 0) {
+            if (P_KICK == 1 && restart_mode == 1) cur = start42(rand() % 10);
+            else { kick(); cur = total_mono(); }
+            lose_init(); restarts_done++; last = step; local = cur;
+        }
+        int bu = -1, bv = -1, bd = 1 << 30, nc = 0, ties = 0;
+        for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
+            int ls = lose[u][v];
+            if (!ls) continue;
+            cu[nc] = u; cv[nc] = v; nc++;
+            if (tabu[u][v] > step) continue;
+            int d = k5_through(1 - color[u][v], u, v) - ls;
+            if (d < bd) { bd = d; bu = u; bv = v; ties = 1; }
+            else if (d == bd && rand() % (++ties) == 0) { bu = u; bv = v; }
+        }
+        if (nc == 0) break;
+        if (bu < 0 || rand() % 100 < P_NOISE) { int r = rand() % nc; bu = cu[r]; bv = cv[r];
+            bd = k5_through(1 - color[bu][bv], bu, bv) - lose[bu][bv]; }
+        flip_fast(bu, bv); tabu[bu][bv] = step + P_TMIN + rand() % P_TRANGE; cur += bd;
+        if (P_CHECK && step % P_CHECK == 0) check_fail += lose_check();
+        if (cur < local) { local = cur; last = step; }
+        if (cur < best) { best = cur; *beststep = step; if (keep_best) memcpy(bestcolor, color, sizeof color); }
+    }
+    return best;
+}
+
 static void add_vertex(int w0) {  // new vertex w0, lines to 0..w0-1 colored greedily
     int order[64]; for (int i = 0; i < w0; i++) order[i] = i;
     for (int i = w0 - 1; i > 0; i--) { int j = rand() % (i + 1); int t = order[i]; order[i] = order[j]; order[j] = t; }
@@ -174,10 +333,12 @@ static void save(const char *path) {
 int main(int argc, char **argv) {
     if (argc < 2) { fprintf(stderr, "usage: see source\n"); return 2; }
     const char *mode = argv[1];
+    if (!strcmp(mode, "selftest")) return selftest();
     if (!strcmp(mode, "rank43")) { n = 43; rank_circ43(30); for (int i = 0; i < ntop; i++) printf("%u\n", top[i]); return 0; }
     int seed = atoi(argv[2]); long budget = atol(argv[3]); const char *out = NULL;
     P_TMIN = envl("BS_TMIN", 3); P_TRANGE = envl("BS_TRANGE", 22); P_NOISE = envl("BS_NOISE", 3);
     P_STALL = envl("BS_STALL", 0); P_KICK = envl("BS_KICK", 0); P_KICKN = envl("BS_KICKN", 8); P_GTRIES = envl("BS_GTRIES", 1);
+    P_WEIGHTED = envl("BS_WEIGHTED", 0); P_WSMOOTH = envl("BS_WSMOOTH", 0); P_FAST = envl("BS_FAST", 0); P_CHECK = envl("BS_CHECK", 0);
     srand(seed);
     long start = 0, bs = 0, best; int which = -1; clock_t t0 = clock();
     if (!strcmp(mode, "p1")) {
@@ -201,11 +362,12 @@ int main(int argc, char **argv) {
     } else { fprintf(stderr, "unknown mode %s\n", mode); return 2; }
     const char *dump = getenv("BENCH_DUMP_BEST"); keep_best = dump != NULL;
     if (keep_best) memcpy(bestcolor, color, sizeof color);
-    best = search(budget, start, &bs);
+    if (P_WEIGHTED) winit();
+    best = P_WEIGHTED ? search_weighted(budget, start, &bs) : P_FAST ? search_fast(budget, start, &bs) : search(budget, start, &bs);
     if (dump) { FILE *f = fopen(dump, "w"); if (f) { for (int u = 0; u < n; u++) { for (int v = 0; v < n; v++) fputc(u == v ? '-' : (bestcolor[u][v] == 0 ? 'R' : 'B'), f); fputc('\n', f); } fclose(f); } }
     double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
-    printf("{\"mode\":\"%s\",\"seed\":%d,\"n\":%d,\"start_choice\":%d,\"start\":%ld,\"best\":%ld,\"steps_to_best\":%ld,\"budget\":%ld,\"cpu_secs\":%.2f,\"params\":\"tmin=%d trange=%d noise=%d stall=%ld kick=%d kickn=%d gtries=%d\",\"restarts\":%ld}\n",
-           mode, seed, n, which, start, best, bs, budget, secs, P_TMIN, P_TRANGE, P_NOISE, P_STALL, P_KICK, P_KICKN, P_GTRIES, restarts_done);
+    printf("{\"mode\":\"%s\",\"seed\":%d,\"n\":%d,\"start_choice\":%d,\"start\":%ld,\"best\":%ld,\"steps_to_best\":%ld,\"budget\":%ld,\"cpu_secs\":%.2f,\"params\":\"tmin=%d trange=%d noise=%d stall=%ld kick=%d kickn=%d gtries=%d weighted=%d wsmooth=%d fast=%d\",\"check_fail\":%ld,\"restarts\":%ld,\"bumps\":%ld,\"flips\":%ld}\n",
+           mode, seed, n, which, start, best, bs, budget, secs, P_TMIN, P_TRANGE, P_NOISE, P_STALL, P_KICK, P_KICKN, P_GTRIES, P_WEIGHTED, P_WSMOOTH, P_FAST, check_fail, restarts_done, bumps, wflips);
     if (best == 0 && out) save(out);
     return 0;
 }

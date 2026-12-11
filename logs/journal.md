@@ -29,3 +29,6 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | P-1 diagnosis: best states of seeds 1–20 (`BENCH_DUMP_BEST`), `bench/analyze_states.py` | traps at 6 and 32 mono K5; 8 distinct states | valid; runs reproduce the baseline exactly (not via run_logged) |
 | 2026-12-11 | `bench/repair_variants.py` on the 12 six-states | inside: impossible for all; touch: no answer (solver ignored the time limit, switched to Glucose4) | inside valid; touch open |
 | 2026-12-11 | P-1 parameter sweep (`bench/sweep.sh`), validation on seeds 21–100 | 10% random moves: 26/80 vs 6/80 | valid, see BENCHMARKS.md |
+| 2026-12-11 | Weighted search (`BS_WEIGHTED`), 5 settings on P-1 seeds 1–20 | best 8/20 (= V1), not better | valid |
+| 2026-12-11 | Exact re-insertion of 1, 2, 3 points in the 17 stuck states | never possible; control solved in 1 move | valid |
+| 2026-12-11 | V2 = V1 + incremental counts, held-out seeds 21–100 | 26/80, 8.7 CPU-s per success (10.0× baseline); identical to V1 | valid |

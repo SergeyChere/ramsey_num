@@ -166,6 +166,19 @@ control("ext_all: none of McKay's 656 colorings extends", "McKay-Radziszowski",
         [sys.executable, "src/ext_all.py", "data/external/r55_42some.g6"],
         lambda c, o: "colorings checked: 656" in o and "extendable by one more point: 0" in o)
 
+# ---------------- 12. bench_search: fast bookkeeping = same trajectory; weighted self-test ----------------
+def bench_json(env_extra, args):
+    env = dict(os.environ, **env_extra)
+    out = subprocess.run(["bin/bench_search"] + args, capture_output=True, text=True, env=env).stdout.strip().splitlines()[-1]
+    import json as _j; r = _j.loads(out); return (r["start"], r["best"], r["steps_to_best"], r.get("check_fail", 0))
+for seed, extra in [(5, {}), (3, {"BS_NOISE": "10"}), (7, {"BS_STALL": "3000", "BS_KICK": "2", "BS_KICKN": "4"})]:
+    slow = bench_json(extra, ["p1", str(seed), "20000"]); fast = bench_json(dict(extra, BS_FAST="1", BS_CHECK="25"), ["p1", str(seed), "20000"])
+    results.append((slow[:3] == fast[:3] and fast[3] == 0, f"bench_search fast mode: identical run, seed {seed} {extra}", "same algorithm, incremental counts",
+                    f"slow {slow[:3]} fast {fast[:3]} invariant failures {fast[3]}"))
+    print(f"[{'PASS' if results[-1][0] else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
+control("bench_search selftest: weights, ranks and bumps are consistent", "unit weights = plain counts",
+        ["bin/bench_search", "selftest"], lambda c, o: c == 0 and "mismatches 0" in o)
+
 # ---------------- summary ----------------
 passed = sum(ok for ok, *_ in results)
 print(f"\n{passed} of {len(results)} controls passed")

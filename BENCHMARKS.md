@@ -12,16 +12,16 @@ budgets and must give the same answers.
 
 Add a column for every new measured version; keep the baseline column unchanged.
 
-| ID | Benchmark | Protocol | Baseline 2026-12-11 (e93b07f) | V1: 10% random moves (`BS_NOISE=10`) | Goal |
-| --- | --- | --- | --- | --- | --- |
-| P-1 | 42 points, start: good circulant K41 + greedy new point | `bench/run_baseline.py p1 50000`, seeds 1–20 | 3 of 20 reach 0 mono K5; steps to solution median 44 476 (29 325–44 563); the rest stop at 6 (12 runs) or 32 (5 runs); 4.6 CPU-s per run | 8 of 20. Held-out seeds 21–100: 26 of 80 vs 6 of 80 for the baseline (Fisher p = 0.0001); 22.6 CPU-s per good coloring vs 87.1 (3.9×) | 10× faster |
-| P-2 | 42 points, uniformly random start | `run_baseline.py p2 200000`, seeds 1–20 | 0 of 20; best reached median 92 mono K5 (89–98); 37.3 CPU-s per run | 0 of 20; best reached median 105 (worse than baseline) | first success |
-| P-3 | Coverage of McKay's 328 colorings (up to relabeling and color swap) | `bench/coverage.py` on the P-1 colorings | 3 distinct classes in 92.8 CPU-s; all-time 9 of 328; none outside the list | 26 colorings from the held-out runs: 21 distinct classes; all-time 40 of 328; none outside the list | all 328; one outside the list = discovery |
-| P-4 | 43 points, start: one of the 30 best circulant K43 | `run_baseline.py p4 150000`, seeds 1–20 | 0 of 20 reach 0; 16 stop at exactly 2 mono K5, 4 at 125–130; 14.1 CPU-s per run | unchanged: 16 of 20 stop at exactly 2; the others at 132–147 | 1 = new observation, 0 = discovery |
-| T-1 | R(4,4) = 18: no good K18 | `src/ramsey_sat.py 4 4 18` | 0.97 s, UNSAT | — | regression check |
-| T-2 | R(4,5) = 25: no good K25 | `src/ramsey_sat.py 4 5 25`, limit 300 s | not finished in 300 s | — | prove it; then under 1 hour on 2 cores |
-| T-3 | One-point extension of all 656 McKay colorings | `src/ext_all.py` | 0 of 656 extend; 2.1 s in total | — | done |
-| T-4 | Gluing control: McKay coloring, degree-22 point and its red group fixed, 19 points free (a solution exists) | `src/glue_lex.py mckay`, limit 450 s | not finished in 450 s | — | under 60 s (100×) |
+| ID | Benchmark | Protocol | Baseline 2026-12-11 (e93b07f) | V1: 10% random moves (`BS_NOISE=10`) | V2: V1 + incremental counts (`BS_FAST=1`) | Goal |
+| --- | --- | --- | --- | --- | --- | --- |
+| P-1 | 42 points, start: good circulant K41 + greedy new point | `bench/run_baseline.py p1 50000`, seeds 1–20 | 3 of 20 reach 0 mono K5; steps to solution median 44 476 (29 325–44 563); the rest stop at 6 (12 runs) or 32 (5 runs); 4.6 CPU-s per run | 8 of 20. Held-out seeds 21–100: 26 of 80 vs 6 of 80 for the baseline (Fisher p = 0.0001); 22.6 CPU-s per good coloring vs 87.1 (3.9×) | same runs as V1 (identical trajectories, 26 of 80 held-out); 8.7 CPU-s per good coloring: **10.0× the baseline** (same-session calibration: 4.3× more successes × 2.35× cheaper steps ≈ 10.2×) | 10× faster |
+| P-2 | 42 points, uniformly random start | `run_baseline.py p2 200000`, seeds 1–20 | 0 of 20; best reached median 92 mono K5 (89–98); 37.3 CPU-s per run | 0 of 20; best reached median 105 (worse than baseline) | — | first success |
+| P-3 | Coverage of McKay's 328 colorings (up to relabeling and color swap) | `bench/coverage.py` on the P-1 colorings | 3 distinct classes in 92.8 CPU-s; all-time 9 of 328; none outside the list | 26 colorings from the held-out runs: 21 distinct classes; all-time 40 of 328; none outside the list | same as V1 | all 328; one outside the list = discovery |
+| P-4 | 43 points, start: one of the 30 best circulant K43 | `run_baseline.py p4 150000`, seeds 1–20 | 0 of 20 reach 0; 16 stop at exactly 2 mono K5, 4 at 125–130; 14.1 CPU-s per run | unchanged: 16 of 20 stop at exactly 2; the others at 132–147 | with V2 code but 3% random moves: identical trajectories, about 5× less CPU per run (seeds 1–4) | 1 = new observation, 0 = discovery |
+| T-1 | R(4,4) = 18: no good K18 | `src/ramsey_sat.py 4 4 18` | 0.97 s, UNSAT | — | — | regression check |
+| T-2 | R(4,5) = 25: no good K25 | `src/ramsey_sat.py 4 5 25`, limit 300 s | not finished in 300 s | — | — | prove it; then under 1 hour on 2 cores |
+| T-3 | One-point extension of all 656 McKay colorings | `src/ext_all.py` | 0 of 656 extend; 2.1 s in total | — | — | done |
+| T-4 | Gluing control: McKay coloring, degree-22 point and its red group fixed, 19 points free (a solution exists) | `src/glue_lex.py mckay`, limit 450 s | not finished in 450 s | — | — | under 60 s (100×) |
 
 ## Experiments on P-1, 2026-12-11
 
@@ -51,6 +51,26 @@ Variants on seeds 1–20 (50 000 steps; `bench/sweep.sh`, raw results in `result
 The winner was chosen on seeds 1–20 and confirmed on seeds 21–100, which were not used for tuning
 (`results/p1-validation/`). It helps only near a solution: from a random start (P-2) it is worse,
 and at 43 points (P-4) the wall of 2 mono K5 does not move.
+
+Further experiments on P-1 (seeds 1–20, 50 000 steps):
+
+| Variant | Successes of 20 | CPU-s per success |
+| --- | --- | --- |
+| V1 (10% random moves) | 8 | about 17 |
+| Weighted K5 (breakout), smoothing every 3 bumps, 0% / 3% / 10% random moves | 3 / 3 / 8 | 46.6 / 56.5 / 22.1 |
+| Weighted K5, smoothing every 2 / 5 bumps, 0% random moves | 1 / 7 | 149.7 / 30.1 |
+
+Weighting does not beat V1. Exact re-insertion (`bench/reinsert.py`, `bench/reinsert_k.py`): recolor all lines
+of a set of points by SAT so that no mono K5 touches them. In all 17 stuck states no single point, no pair
+and (in the two states tried) no triple of problem points can be re-inserted, while the positive control
+(a good coloring with 4 lines of one point recolored) is solved in one move. The traps are rigid: leaving
+them needs at least 4 points rewired at once.
+
+V2 changes only the bookkeeping: per-line counts of mono K5 are updated for the lines of the K5 a flip
+destroys or creates, instead of being recomputed for all 861 lines. Iteration order and random calls are
+unchanged, so every run is identical to the slow code (checked on all seeds of P-1 baseline, V1, restart
+variant and P-4 seeds 1–4, with an invariant check every 50 steps; three cases are in `tests/controls.py`).
+
 
 ## Our checks against known results
 
