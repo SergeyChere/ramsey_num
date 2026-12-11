@@ -52,3 +52,5 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | M1/P5: `bench/p5_balanced.sh` (ls_bal modes 0/1/2, 42 and 43 points, seeds 1-8) | no gain from a balanced start | observation |
 | 2026-12-11 | M1/P1: `bench/p1_center.sh` (bench_search soft center degree) | same 2-K5 level and classes; 12 good 42-colorings verified, all in the list | observation |
 | 2026-12-11 | M1/P3: `bench/p3_wide.py` 12/18 points, controls 12/18/24 | 12 points open after 470 s; control 12 in 3 s | needs a real machine |
+| 2026-12-11 | M4: edge counts over the full R(4,5,24) catalog | 116..132, equal to the published e(4,5,24), E(4,5,24) | valid (reproduction) |
+| 2026-12-11 | M4: `src/excess_lp.py` (triangle-count identity + e/E table) for n = 42, 43, 46, 49 | no degree excluded at 42/43 | valid, too weak |

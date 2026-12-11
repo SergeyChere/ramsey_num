@@ -101,6 +101,8 @@ variant and P-4 seeds 1–4, with an invariant check every 50 steps; three cases
 | P5: balanced start, same search and seeds (`bench/p5_balanced.sh`, 50 000 steps, seeds 1-8) | best mono K5, median: 42 points plain 98.5, balanced + balanced moves 97.5, balanced any move 98.0; 43 points 128.5, 137.5, 130.0 | | no gain from the balanced start; keeping the balance hurts at 43 (observation) |
 | P1: soft 1+21+21 (penalty on one point's degree, `bench/p1_center.sh`, seeds 1-20) | control, 42 points: 8/20 good without, 5/20 with target 20, 7/20 with target 21 (12 colorings, all verified, all in McKay's list); 43 points from circulant starts: 16/20 reach exactly 2 mono K5 with or without the penalty, all 16 penalised states in the 2 known classes | earlier frozen-line test broke the search | frozen-line result withdrawn; the split gives the same level (observation) |
 | P3: wide exact repair of the two 2-K5 colorings (`bench/p3_wide.py`) | 12 free points: not finished in 470 s (both classes); 18: not in 90 s; control (scrambled McKay coloring): 12 points repaired in 3 s, 18 and 24 not in 90 s | | open: `bench/run_p3.sh` on a real machine |
+| M4: red lines in all 352,366 (4,5)-good colorings of K24 (McKay's catalog) | 116 to 132 (9 colorings with 116, 2 with 132); `results/m4/r45_24_edges.txt` | e(4,5,24) = 116, E(4,5,24) = 132 (Angeltveit-McKay, Table 1) | yes |
+| M4: counting identity with the published e/E(4,5,n) table (`src/excess_lp.py`) | excludes no degree at 42 or 43 points (every degree 17..24 / 18..24 passes) | the same identity gives the known consequences for 46 and 49 points | reproduces; stronger tools needed |
 
 Every row marked "our observation" or "our result" still needs a literature check before it is called new
 (plan item P7).
