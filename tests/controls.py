@@ -353,6 +353,13 @@ control("p3_wide: 2-K5 coloring of K43 with only its 6 problem points free canno
         [sys.executable, "bench/p3_wide.py", "results/m1-p2/min2/mckay41_plus_0.txt", "6", "1", "120"],
         lambda c, o: "IMPOSSIBLE" in o, timeout=300)
 
+# ---------------- 17. M4: counting identity ----------------
+control("excess_lp: 49 points allow only degree 24", "Angeltveit-McKay: a graph in R(5,5,49) is 24-regular",
+        [sys.executable, "src/excess_lp.py", "49"], lambda c, o: "d=24" in o and o.count("d=") == 1 and "possible" in o)
+control("excess_lp: 42 points allow degrees 19..22 (McKay's colorings have them)", "McKay's 656 colorings",
+        [sys.executable, "src/excess_lp.py", "42"],
+        lambda c, o: all(f"d={d}:" in o and "EXCLUDED" not in o.split(f"d={d}:")[1].splitlines()[0] for d in (19, 20, 21, 22)))
+
 # ---------------- 14. run_logged.py --limit stops the command and its child processes ----------------
 import time as _time
 _t = _time.time()
