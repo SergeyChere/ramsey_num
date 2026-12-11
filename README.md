@@ -31,6 +31,8 @@ tools/run_logged.py --tag controls -- python3 tests/controls.py
 python3 src/verify_coloring.py FILE --k 5    # independent check of any coloring
 ```
 
+Project rules are in [CLAUDE.md](CLAUDE.md); ideas and re-checks waiting their turn are in [BACKLOG.md](BACKLOG.md).
+
 Rules: every found coloring goes through `src/verify_coloring.py`; every "impossible" comes with
 controls of known answer run by the same encoder; every run goes through `tools/run_logged.py`.
 

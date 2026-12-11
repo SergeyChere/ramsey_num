@@ -1,0 +1,19 @@
+# Check later
+
+Copy of the "Проверить потом" list at the end of the milestones in the plan document.
+New items go to the end of both; work then continues with the current milestone (see `CLAUDE.md`).
+
+- [ ] Literature: has anyone published, after 2022, colorings of K43 with two or one monochromatic K5?
+      (Exoo mentioned an example with two in unpublished work, see arXiv 2212.12630.)
+- [ ] A coloring of K43 with one monochromatic K5: wide repair on 12–18 points, search aiming at 1,
+      repair that may keep any one K5 (not only one of the two original ones).
+- [ ] Write up the 27 colorings of K43 with exactly two monochromatic K5 (2 classes up to color swap)
+      and their structure, a monochromatic K6 minus one line, as a short note; look for other classes.
+- [ ] Red degrees 19–22 in all 656 McKay colorings: check the literature, try to prove it.
+- [ ] The "K6 minus one line" motif in the 42-point traps: is it in all 8 trap states, how does it
+      relate to the 43-point near-misses?
+- [ ] 42-point traps: re-insertion of 4 or more points at once; why are there only 8 distinct traps?
+- [ ] Coverage of McKay's list with V2: can search find all 328 colorings, and how long does it take?
+- [ ] Weighted search: other weighting schemes (currently loses to V1).
+- [ ] Adaptive share of random moves: noise helps only near a solution and hurts from a random start.
+- [ ] Exact repair at 42 points with all ~600 lines of the problem points free: give the solver more time.
