@@ -1,0 +1,28 @@
+# Run journal
+
+New runs are recorded automatically in `runs.jsonl` by `tools/run_logged.py`.
+This file keeps the history of runs made before the journal existed (2026-12-10 / 11),
+reconstructed from the working session. Raw outputs that survived are in `results/2026-12-10/`.
+
+| Date | What | Result | Status |
+| --- | --- | --- | --- |
+| 2026-12-10 | `ramsey_sat.py` on R(3,3), R(4,4), R(4,5) | n=5 SAT, 6 UNSAT; 17 SAT, 18 UNSAT; 24 SAT (5 s), 25 not finished in 4 min | valid (known answers) |
+| 2026-12-10 | `circulant.c` (odd n only at that time) | n=17,k=4: 1 coloring; n=41,k=5: 10; n=39, 43, 45, k=5: 0 | valid for odd n |
+| 2026-12-10 | `strategies.c` red-first vs both colors | R(3,3) n=6: 15 694 vs 987 nodes; R(3,4) n=9: 774 M vs 14.6 M; larger: both gave up at 2e9 | valid |
+| 2026-12-10 | local search, random start, n = 30..38 | found up to 36; 38 stuck at 10 mono K5 | observation |
+| 2026-12-10 | local search, n = 43..46, random starts, 20 000 steps | best 123 / 165 / 213 / 280 mono K5 | observation |
+| 2026-12-10 | `ls42.c`: circulant 41 + greedy point, then search | good 42-point colorings found, verified on all 850 668 5-sets | valid; all are in McKay's list |
+| 2026-12-10 | `ls43.c` modes 1 and 2, `ls_mirror.c` | 43 points: best always exactly 2 mono K5 (49 of 55 runs; mirror: 40 of 48) | observation |
+| 2026-12-10 | `ls44.c`, `ls_circ.c`, 42+2 points | 44: 54 mono K5 (two different starts); 45: 209 | observation |
+| 2026-12-10 | `ls_k.c`, K4 on 17..22 points | 17: 0; 18: 9; 19: 15; 20: 24; 21: 30; 22: 50 | 18 → 9 matches the known minimum (Piwakowski, Radziszowski 2001) |
+| 2026-12-10 | `extend_check.py`, `ext_exact.py` on 7 good 42-point colorings | no extension to 43 points (exact SAT) | valid |
+| 2026-12-10 | `ls43d.c` + `analyze_stuck.py` | 27 stuck 43-point colorings: 2 classes up to color swap; symmetry = reflection | valid after removing one 42-point file (bug, now fixed) |
+| 2026-12-11 | `repair2.py` on the 27 stuck colorings, 6 problem points free | none repairable | valid |
+| 2026-12-11 | `repair2.py`, 6 + 6 free points | not finished in 200 s | open |
+| 2026-12-11 | `ls43b.c` (1+21+21 with frozen lines), `ls42deg.c` (frozen degree) | no result | INVALID: freezing breaks the search; moved to attic |
+| 2026-12-11 | `ls_bal.c` balanced start | 42: 91, 43: 121 mono K5 | questionable: early stop (now fixed); rerun needed |
+| 2026-12-11 | `deg_exact.py`: circulant 41 + one point, old lines fixed | no extension for any degree 17..24 | valid, but says nothing about degree windows |
+| 2026-12-11 | `check_mckay.py` on McKay's 656 colorings | degrees 19..22 in all; our 6 colorings are in the list | valid |
+| 2026-12-11 | `deg24.py`, `deg24b.py` counting test, degree 24 at n=42 | 0 of 5000 catalogue graphs excluded | valid: the method is too weak |
+| 2026-12-11 | `baseline45.py`, `fixed45.py` R(4,5) n=25 by degree | not finished in 280 s | open |
+| 2026-12-11 | `glue_lex.py` with lex ordering of the blue group | Paley control OK; McKay control and real case not finished in 450 s | valid encoding; too slow in this form |

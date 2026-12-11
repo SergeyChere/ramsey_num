@@ -1,5 +1,6 @@
-// Check every circulant 2-coloring of K_n (n odd) for a monochromatic K_k (k = 5 or 4).
-// The color of line (i,j) depends only on the step d = min(|i-j|, n-|i-j|) in 1..(n-1)/2.
+// Check every circulant 2-coloring of K_n for a monochromatic K_k.
+// The color of line (i,j) depends only on the step d = min(|i-j|, n-|i-j|) in 1..floor(n/2);
+// for even n the step n/2 (the diameters) is a class of its own.
 // Usage: ./circulant n k   -> prints every step set S (red steps) with no mono K_k.
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,7 +23,7 @@ static int has_clique(int c, u128 cand, int need) {
 }
 
 int main(int argc, char **argv) {
-    n = atoi(argv[1]); k = atoi(argv[2]); H = (n - 1) / 2;
+    n = atoi(argv[1]); k = atoi(argv[2]); H = n / 2;  // was (n-1)/2: the diameter class was missing for even n
     long found = 0;
     for (uint32_t S = 0; S < (1u << H); S++) {
         // swapping colors gives the same problem: require step 1 to be red

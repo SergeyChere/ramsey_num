@@ -118,7 +118,8 @@ static long search(long maxsteps, long cur, long *beststep) {
             bd = k5_through(1 - color[bu][bv], bu, bv) - k5_through(color[bu][bv], bu, bv); }
         set_color(bu, bv, 1 - color[bu][bv]); tabu[bu][bv] = step + 3 + rand() % 22; cur += bd;
         if (cur < best) { best = cur; *beststep = step; }
-        if (DUMPRUN && cur <= 2) { dump_state(); return cur; }
+        // only a 43-point state is a "stuck 43" sample; the 42-point build phase must not be dumped
+        if (DUMPRUN && n == 43 && cur <= 2) { dump_state(); return cur; }
     }
     return best;
 }

@@ -74,20 +74,25 @@ static long run(double secs, int allred, int *ok) {
     while (cur > 0 && (MAXSTEPS ? step < MAXSTEPS : (double)(clock() - t0) / CLOCKS_PER_SEC < secs)) {
         step++;
         int bu = -1, bv = -1, bd = 1 << 30, nc = 0, ties = 0;
-        for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
-            int c = color[u][v]; int lose = k5_through(c, u, v);
-            if (!lose) continue;
-            if (BAL && ((nred > half && c != 0) || (nred < half && c != 1))) continue;
-            cu[nc] = u; cv[nc] = v; nc++;
-            if (tabu[u][v] > step) continue;
-            int d = k5_through(1 - c, u, v) - lose;
-            if (d < bd) { bd = d; bu = u; bv = v; ties = 1; }
-            else if (d == bd && rand() % (++ties) == 0) { bu = u; bv = v; }
+        // pass 0 keeps the balance (only lines of the surplus color may flip);
+        // if no such line sits in a mono K5, pass 1 allows any line instead of stopping the run
+        for (int pass = 0; pass < 2 && nc == 0; pass++) {
+            bu = -1; bv = -1; bd = 1 << 30; ties = 0;
+            for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
+                int c = color[u][v]; int lose = k5_through(c, u, v);
+                if (!lose) continue;
+                if (BAL && pass == 0 && ((nred > half && c != 0) || (nred < half && c != 1))) continue;
+                cu[nc] = u; cv[nc] = v; nc++;
+                if (tabu[u][v] > step) continue;
+                int d = k5_through(1 - c, u, v) - lose;
+                if (d < bd) { bd = d; bu = u; bv = v; ties = 1; }
+                else if (d == bd && rand() % (++ties) == 0) { bu = u; bv = v; }
+            }
         }
-        if (nc == 0) break;
+        if (nc == 0) break;  // only possible when cur == 0
         if (bu < 0 || rand() % 100 < 3) { int r = rand() % nc; bu = cu[r]; bv = cv[r];
             bd = k5_through(1 - color[bu][bv], bu, bv) - k5_through(color[bu][bv], bu, bv); }
-        if (nc == 0) break; nred += color[bu][bv] == 0 ? -1 : 1; set_color(bu, bv, 1 - color[bu][bv]); tabu[bu][bv] = step + 3 + rand() % (n / 2 + 1); cur += bd; if (cur < BEST) BEST = cur;
+        nred += color[bu][bv] == 0 ? -1 : 1; set_color(bu, bv, 1 - color[bu][bv]); tabu[bu][bv] = step + 3 + rand() % (n / 2 + 1); cur += bd; if (cur < BEST) BEST = cur;
     }
     *ok = (cur == 0); return step;
 }

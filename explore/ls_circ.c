@@ -126,12 +126,12 @@ static void add_vertex(int w0) {  // new vertex w0, lines to 0..w0-1 colored gre
 
 static uint32_t top[64]; static int ntop = 0;
 static void build_circ(int N, uint32_t S) {
-    int H = (N - 1) / 2; n = N;
+    int H = N / 2; n = N;
     memset(nb, 0, sizeof nb); memset(color, -1, sizeof color); memset(tabu, 0, sizeof tabu);
     for (int u = 0; u < N; u++) for (int v = u + 1; v < N; v++) { int d = v - u; if (d > H) d = N - d; set_color(u, v, ((S >> (d - 1)) & 1) ? 0 : 1); }
 }
 static void rank_circ(int N, int TOP) {
-    long sc[64]; int H = (N - 1) / 2;
+    long sc[64]; int H = N / 2;
     for (uint32_t S = 1; S < (1u << H); S += 2) {
         build_circ(N, S);
         long m = 0; for (int v = 1; v < N; v++) m += k5_through(color[0][v], 0, v);

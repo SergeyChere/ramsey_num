@@ -1,0 +1,37 @@
+# R(5,5) experiments
+
+Computer experiments around the Ramsey number R(5,5), known to lie between 43 and 46.
+The aim is checkable partial results and a pipeline that can be scaled, not a full solution.
+
+## Layout
+
+| Folder | What is there |
+| --- | --- |
+| `src/` | Tools whose output backs stated results: the independent verifier, exact SAT checks, McKay-list comparison, gluing |
+| `explore/` | Search heuristics and experiments; their "not found" is never a result |
+| `attic/` | Superseded or invalid experiments, kept for the record |
+| `data/colorings42/` | Our good 2-colorings of K42 (all are in McKay's list) |
+| `data/stuck43/` | 27 colorings of K43 where local search stopped at 2 monochromatic K5 |
+| `data/external/` | `fetch.sh` downloads McKay's catalogues and checks their SHA-256 |
+| `logs/` | `runs.jsonl` (automatic run journal) and `journal.md` (history before the journal) |
+| `tests/` | `controls.py`: known-answer controls for every core tool |
+
+Coloring files are n lines of n characters: `-` on the diagonal, `R` red, `B` blue.
+
+## Use
+
+```
+./build.sh                                   # compile C programs into bin/
+data/external/fetch.sh                       # McKay's catalogues (r55_42some.g6, r45_24.g6)
+tools/run_logged.py --tag controls -- python3 tests/controls.py
+python3 src/verify_coloring.py FILE --k 5    # independent check of any coloring
+```
+
+Rules: every found coloring goes through `src/verify_coloring.py`; every "impossible" comes with
+controls of known answer run by the same encoder; every run goes through `tools/run_logged.py`.
+
+## Sources
+
+- Angeltveit, McKay, *R(5,5) ≤ 46*: https://arxiv.org/abs/2409.15709
+- McKay's Ramsey graph catalogues: https://users.cecs.anu.edu.au/~bdm/data/ramsey.html
+- Piwakowski, Radziszowski, *The Ramsey multiplicity of K4*: https://www.cs.rit.edu/~spr/PUBL/paper40.pdf

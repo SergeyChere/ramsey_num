@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
         hist[b]++;
         if (ok) { printf("n=%d: GOOD coloring found in run %d!\n", n, runs); break; }
     }
-    printf("n=%d: %d random runs x %ld steps | best = %ld mono K5 | runs ending at 0:%ld 1-2:%ld 3-5:%ld 6-10:%ld 11-20:%ld 21-50:%ld >50:%ld\n",
-           n, runs, MAXSTEPS, best, hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6]);
+    printf("n=%d: %d random runs x %ld steps | best = %ld mono K%d | runs ending at 0:%ld 1-2:%ld 3-5:%ld 6-10:%ld 11-20:%ld 21-50:%ld >50:%ld\n",
+           n, runs, MAXSTEPS, best, K, hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6]);
     return 0;
 }

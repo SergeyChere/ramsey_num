@@ -2,7 +2,7 @@ import sys, itertools, time, random
 from pysat.solvers import Cadical153
 from analyze_stuck import load, mono5
 f = sys.argv[1]; extra = int(sys.argv[2]); random.seed(int(sys.argv[3]) if len(sys.argv) > 3 else 0)
-n, red = load(f); assert n == 43, n
+n, red = load(f)
 K = mono5(n, red); P = {v for _, k in K for v in k}
 P |= set(random.sample([v for v in range(n) if v not in P], extra))
 var = {}

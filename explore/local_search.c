@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
     int circ = argc > 4 && strcmp(argv[4], "circ") == 0;
     memset(color, -1, sizeof color);
     if (circ) {  // best circulant start (n odd): try all step sets, keep fewest mono K5
-        int H = (n - 1) / 2; long best = -1; uint32_t bestS = 0;
+        int H = n / 2; long best = -1; uint32_t bestS = 0;
         for (uint32_t S = 1; S < (1u << H); S += 2) {
             memset(nb, 0, sizeof nb); memset(color, -1, sizeof color);
             for (int u = 0; u < n; u++) for (int v = u + 1; v < n; v++) {
