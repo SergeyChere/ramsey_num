@@ -14,9 +14,13 @@ The aim is checkable partial results and a pipeline that can be scaled, not a fu
 | `data/stuck43/` | 27 colorings of K43 where local search stopped at 2 monochromatic K5 |
 | `data/external/` | `fetch.sh` downloads McKay's catalogues and checks their SHA-256 |
 | `logs/` | `runs.jsonl` (automatic run journal) and `journal.md` (history before the journal) |
-| `tests/` | `controls.py`: known-answer controls for every core tool |
+| `tests/` | `controls.py`: known-answer controls for every core tool (35 of 35 pass) |
+| `bench/` | Benchmark harness: one deterministic run per seed, coverage of McKay's list |
+| `results/` | Raw outputs; `results/baseline/2026-12-11/` holds the baseline measurement |
 
 Coloring files are n lines of n characters: `-` on the diagonal, `R` red, `B` blue.
+
+Benchmarks, the baseline and a comparison of our checks with known results: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Use
 
