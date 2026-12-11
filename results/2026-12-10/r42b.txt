@@ -1,0 +1,4 @@
+run  1 (41-coloring #6): start  88 mono K5 -> best   6
+run  2 (41-coloring #7): start 108 mono K5 -> best   6
+run  3 (41-coloring #8): start  99 mono K5 -> best   6
+run  4 (41-coloring #9): start 101 mono K5 -> best   0  <== GOOD 42-point coloring!

@@ -1,0 +1,12 @@
+mode 3 run  1: start 168 -> best 54
+mode 3 run  2: start 173 -> best 54
+mode 3 run  3: start 280 -> best 54
+mode 3 run  4: start 160 -> best 54
+mode 3 run  5: start 298 -> best 172
+mode 3 run  6: start 168 -> best 54
+mode 3 run  7: start 142 -> best 54
+mode 3 run  8: start 163 -> best 54
+mode 3 run  9: start 157 -> best 54
+mode 3 run 10: start 174 -> best 54
+mode 3 run 11: start 286 -> best 176
+SUMMARY mode 3: 11 runs, overall best 54 mono K5 (runs ending 0:0 1-2:0 3-5:0 >5:11)

@@ -1,0 +1,4 @@
+mode 5 run  1: start 120 -> best 62
+mode 5 run  2: start 104 -> best 45
+mode 5 run  3: start 110 -> best 83
+SUMMARY mode 5: 3 runs, overall best 45 mono K5 (runs ending 0:0 1-2:0 3-5:0 >5:3)

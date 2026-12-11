@@ -1,0 +1,8 @@
+n=45 run  1: start 315 -> best 222
+n=45 run  2: start 279 -> best 213
+n=45 run  3: start 315 -> best 214
+n=45 run  4: start 270 -> best 216
+n=45 run  5: start 315 -> best 215
+n=45 run  6: start 315 -> best 215
+n=45 run  7: start 315 -> best 217
+SUMMARY n=45: 7 runs, overall best 213

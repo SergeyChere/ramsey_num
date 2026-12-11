@@ -1,0 +1,5 @@
+bin/
+__pycache__/
+*.pyc
+data/external/*.g6
+tests/tmp/

@@ -1,0 +1,1 @@
+run  1 (41-coloring #1): start  98 mono K5 -> best   0  <== GOOD 42-point coloring!
