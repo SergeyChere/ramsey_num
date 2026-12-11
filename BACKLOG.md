@@ -17,10 +17,11 @@ New items go to the end of both; work then continues with the current milestone 
 - [ ] Weighted search: other weighting schemes (currently loses to V1).
 - [ ] Adaptive share of random moves: noise helps only near a solution and hurts from a random start.
 - [ ] Exact repair at 42 points with all ~600 lines of the problem points free: give the solver more time.
-- [ ] The 43-point near-misses are McKay colorings #41 and #255 plus one point (M2/E1). Compute exactly the
+- [x] The 43-point near-misses are McKay colorings #41 and #255 plus one point (M2/E1). Compute exactly the
       fewest mono K5 when one point is added to each of the 656 colorings: if it is never below 2, every
       43-point coloring that contains a McKay coloring has at least 2 mono K5 (related to M1/P2).
-- [ ] 116 of McKay's 656 colorings have an involution with no fixed point (21 two-cycles). Check the
+      Done (M1/P2): never below 2; exactly 2 only for #41, #255 and their color swaps.
+- [ ] 116 of McKay's 328 graphs (232 of the 656 colorings) have an involution with no fixed point (21 two-cycles). Check the
       literature; then the 2x21 search at 42 points (441 line orbits) as a benchmark with known solutions:
       how many of the 116 does a full search find, and are there others? (did not finish in 6 min here)
 - [ ] E2: three cubes took over 60 s (233, 492, 737); see what makes them hard (inner patterns 010/101).
@@ -28,3 +29,8 @@ New items go to the end of both; work then continues with the current milestone 
       outside the 656 shares no 37-point subgraph with them. Relate to our coverage and near-miss results.
 - [ ] Literature: results on (5,5,43)-graphs with a nontrivial automorphism (prime order p), before E2/E3
       are called new.
+- [ ] Consequence of P2: a 2-coloring of K43 with exactly one mono K5 would contain a good 42-point coloring
+      outside McKay's list (remove a point of that K5). So if the list is complete, the fewest mono K5 in a
+      coloring of K43 is exactly 2 (open question in arXiv 2212.12630). Check whether this is known (McKay,
+      Radziszowski, Exoo); is Exoo's unpublished two-K5 example one of our 2 classes?
+- [ ] P2: exact minimum for the other 652 McKay colorings (all above 2; #0 is above 12): the distribution.

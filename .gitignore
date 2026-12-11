@@ -6,3 +6,4 @@ tests/tmp/
 ext/
 results/m2-e2/*.cnf
 results/m2-e2/*.drat
+results/m1-p2/proofs/

@@ -41,3 +41,9 @@ reconstructed from the working session. Raw outputs that survived are in `result
 | 2026-12-11 | E2 with degree bound 18..24 and symmetry breaking (a)-(c) | not finished in 540 s | did not finish |
 | 2026-12-11 | E2 cube sample (12 random cubes, fresh solver) | all UNSAT, mean 1.2 s per cube | estimate |
 | 2026-12-11 | E2 all cubes with rule (d), 2 processes, 60 s per cube, 10 min | 786 of 2352 UNSAT, 3 timeouts (cubes 233, 492, 737), 0 SAT | partial |
+| 2026-12-11 | Correction: automorphisms counted per line of McKay's file (328 graphs), not per coloring | 116 of 328 graphs = 232 of 656 colorings have an involution (first reported as "116 of 656") | corrected |
+| 2026-12-11 | M1/P8: verifier + `check_mckay.py` on all archived 42-point colorings | 8 of 8 good and in McKay's list; first good42.txt not recoverable | closed with limit |
+| 2026-12-11 | M1/P2: `src/min_ext.py`, bound up to 12 on McKay #0 | more than 12 mono K5 for #0 and its swap; about 4 min each | valid, too slow for all |
+| 2026-12-11 | M1/P2: bound 2 on all 656 McKay colorings | exactly 2 for #41, #255 and swaps; more than 2 for 652; 158 s | valid |
+| 2026-12-11 | M1/P2: DRAT proofs for all 656 bounds, checked by drat-trim | 656 of 656 verified (first check loop misparsed drat-trim output, fixed) | valid |
+| 2026-12-11 | `bench/p2_min2.py`: all exactly-2 extensions of #41, #255 | 8 extensions, 2 classes, equal to the 2 classes of the 27 stuck colorings | valid |

@@ -1,0 +1,3 @@
+r55_42some.g6#0: n=42 red K4=1141 blue K4=1172 min=None red_neighbours=None
+r55_42some.g6#0swap: n=42 red K4=1172 blue K4=1141 min=None red_neighbours=None
+[run_logged] stopped after the limit of 540 s

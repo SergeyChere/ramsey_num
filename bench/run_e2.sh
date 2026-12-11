@@ -24,6 +24,6 @@ if [[ $WHAT == drat || $WHAT == all ]]; then
   python3 tools/run_logged.py --tag m2-e2-drat --note "E2 whole formula, CaDiCaL with DRAT proof, $(hostname)" -- \
     ext/cadical/build/cadical "$OUT/e2.cnf" "$OUT/e2.drat" | grep -E "^s |^c total process time"
   python3 tools/run_logged.py --tag m2-e2-drat-check --note "drat-trim on the E2 proof, $(hostname)" -- \
-    ext/drat-trim/drat-trim "$OUT/e2.cnf" "$OUT/e2.drat" -t 1000000 | grep -E "^s |verification time"
+    ext/drat-trim/drat-trim "$OUT/e2.cnf" "$OUT/e2.drat" -t 1000000 2>&1 | grep -oE "s (NOT )?VERIFIED|verification time.*"
 fi
 echo "Commit results/m2-e2/*.log and logs/runs.jsonl (not the .cnf/.drat files) and push."

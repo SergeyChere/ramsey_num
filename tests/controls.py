@@ -298,6 +298,41 @@ degs = [r.count("R") for r in open(f"{TMP}/deg67.txt").read().split()] if "-> SA
 results.append((bool(degs) and min(degs) >= 6 and max(degs) <= 7, "sym_sat --degree 6 7 is enforced", "brute-force degree count", f"degrees {sorted(set(degs))}"))
 print(f"[{'PASS' if results[-1][0] else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
 
+# ---------------- 15. min_ext.py: fewest mono K_k that one new point creates (M1/P2) ----------------
+ME = [sys.executable, "src/min_ext.py"]
+control("min_ext: pentagon + point, k=3: minimum 2", "Goodman 1959: every coloring of K6 has >= 2 mono triangles",
+        ME + ["--k", "3", "--matrix", pent], lambda c, o: "min=2" in o)
+control("min_ext --brute: pentagon + point, k=3: minimum 2", "all 32 choices",
+        ME + ["--k", "3", "--brute", pent], lambda c, o: "min=2" in o)
+import re as _re2
+for seed, (n, p, k, rs) in enumerate([(14, 0.5, 4, 500), (16, 0.5, 4, 501), (16, 0.6, 4, 502), (15, 0.5, 4, 503),
+                                       (17, 0.5, 4, 5), (20, 0.5, 5, 505)]):
+    rng = random.Random(rs); R = [[False] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            R[i][j] = R[j][i] = rng.random() < p
+    path = write_matrix(f"{TMP}/minext_rand{seed}.txt", n, lambda i, j: R[i][j])
+    a = _re2.search(r"min=(\d+)", run(ME + ["--k", str(k), "--matrix", path])[1])
+    b = _re2.search(r"min=(\d+)", run(ME + ["--k", str(k), "--brute", path])[1])
+    ok = a is not None and b is not None and a.group(1) == b.group(1)
+    results.append((ok, f"min_ext SAT minimum = brute-force minimum (n={n}, k={k})", "all 2^n choices",
+                    f"SAT {a.group(1) if a else None}, brute {b.group(1) if b else None}"))
+    print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
+mk_lines = [l for l in open("data/external/r55_42some.g6") if l.strip()]
+open(f"{TMP}/mckay_41_255.g6", "w").write(mk_lines[41] + mk_lines[255])
+open(f"{TMP}/mckay_0_4.g6", "w").write("".join(mk_lines[:5]))
+control("min_ext: McKay #41 and #255 (and color swaps) need exactly 2 mono K5", "the 27 stuck colorings minus a core point (E1)",
+        ME + ["--max", "2", "--both", "--g6", f"{TMP}/mckay_41_255.g6"], lambda c, o: "minimum -> how many: {2: 4}" in o)
+control("min_ext: McKay #0-#4 (and color swaps) need more than 2", "P2 run on all 656",
+        ME + ["--max", "2", "--both", "--g6", f"{TMP}/mckay_0_4.g6"], lambda c, o: "more than 2: 10" in o)
+if os.path.exists(DRAT):
+    os.makedirs(f"{TMP}/p2proof", exist_ok=True)
+    run(ME + ["--max", "2", "--proof", f"{TMP}/p2proof", "--g6", f"{TMP}/mckay_41_255.g6"])
+    for i in (0, 1):
+        control(f"drat-trim verifies 'at most 1 mono K5 is impossible' for McKay #{(41, 255)[i]}", "independent proof checker",
+                [DRAT, f"{TMP}/p2proof/mckay_41_255.g6_{i}.cnf", f"{TMP}/p2proof/mckay_41_255.g6_{i}.drat", "-t", "300"],
+                lambda c, o: "s VERIFIED" in o)
+
 # ---------------- 14. run_logged.py --limit stops the command and its child processes ----------------
 import time as _time
 _t = _time.time()

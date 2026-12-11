@@ -87,14 +87,16 @@ variant and P-4 seeds 1–4, with an invariant check every 50 steps; three cases
 | List closed under one-line recoloring | 4080 recolorings stay good, all are in the list | consistent with McKay's conjecture that the list is complete | consistent |
 | Circulant good colorings, K5 forbidden | 41 points: 10 (step 1 red); 42, 43, 44, 45 points: 0 | the 656 have at most 2 automorphisms, so none is circulant | consistent |
 | Red degrees in the 656 | 19–22 in every coloring (theory allows 17–24) | not found in the sources checked so far | our observation |
-| Automorphism groups of the 328 | size 1 for 212, size 2 for 116 | not checked against the literature | our observation |
+| Automorphism groups of the 328 | size 1 for 212, size 2 for 116; each of the 116 involutions has no fixed point (21 two-cycles) | not checked against the literature | our observation |
 | Stuck 43-point colorings | exactly 2 mono K5, same color, 4 shared points, swapped by a reflection; 2 classes up to color swap (27 samples) | none known to us | our observation |
 | Local repair of the 27 stuck colorings | none repairable with all lines at the 6 problem points free (exact SAT) | none known to us | our result |
 | The 27 stuck colorings minus one point (M2/E1) | minus a point of both K5: all 108 good, all in McKay's list, only 2 classes (#41, #255); minus a point of one K5: that K5 stays (54 of 54) | none known to us | our observation |
 | The two K5 of every stuck coloring | same color, 4 shared points, the line between the other two points has the other color: a monochromatic K6 minus one line (27 of 27) | Exoo mentioned an example with two mono K5, unpublished (arXiv 2212.12630) | our observation |
 | Symmetric encoder `src/sym_sat.py` (M2) | accepts known invariant good colorings (circulant 35 under shift 5, circulant 21 + fixed point, McKay #3 under its involution); finds SAT for them; UNSAT for K18 (k=4) and circulant 43; `--break` keeps every isomorphism class in 7 enumerated cases; DRAT proofs verified by drat-trim | R(4,4)=18; no circulant (5,5)-good on 43 (Harborth-Krause) | yes |
-| Automorphisms in McKay's list | 116 of the 656 colorings have a nontrivial automorphism: an involution with no fixed point (21 two-cycles); the other 540 have none | groups of order 1 or 2 (McKay-Radziszowski) | yes |
 | E2: 43 points, automorphism of order 7, 1 fixed point + 6 cycles of 7 | not finished: whole formula > 9 min; 786 of 2352 cubes UNSAT, 3 cubes > 60 s, 0 SAT in 10 min on 2 cores; estimate about 1 CPU-hour | none known to us | open (needs a real machine: `bench/run_e2.sh`) |
+| Fewest mono K5 when one point is added to a McKay coloring (M1/P2, `src/min_ext.py`) | McKay #41, #255 and their color swaps: exactly 2; the other 652 colorings: more than 2; 656 DRAT proofs verified by drat-trim (`bench/p2_certify.sh`) | open question in arXiv 2212.12630 (fewest mono K5 in K43); multiplicities are outside the survey DS1 | our result |
+| All 43-point colorings with exactly 2 mono K5 that contain a McKay coloring (`bench/p2_min2.py`) | 8 extensions (2 for each of #41, #255 and their swaps) = 2 colorings up to relabeling and color swap; each contains both #41 and #255; the 27 stuck colorings of our search are exactly these 2 classes (14 + 13) | Exoo mentions an unpublished example with two mono K5 | our result |
+| P8: archived 42-point colorings | all 8 (incl. the ls42 control run, seed 11) are in McKay's list; the very first good42.txt cannot be restored: its run parameters were not kept | | closed with this limit |
 
 Every row marked "our observation" or "our result" still needs a literature check before it is called new
 (plan item P7).

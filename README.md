@@ -31,6 +31,8 @@ tools/run_logged.py --tag controls -- python3 tests/controls.py
 python3 src/verify_coloring.py FILE --k 5    # independent check of any coloring
 python3 src/sym_sat.py 43 5 1x1,7x6 --degree 18 24 --break   # colorings with a given symmetry (M2)
 bench/run_e2.sh                              # E2 on a real machine: all cubes, then a DRAT-checked run
+python3 src/min_ext.py --max 2 --both --g6 data/external/r55_42some.g6   # fewest mono K5 when a point is added (P2)
+bench/p2_certify.sh                          # DRAT proofs for P2, checked by drat-trim
 ```
 
 Project rules are in [CLAUDE.md](CLAUDE.md); ideas and re-checks waiting their turn are in [BACKLOG.md](BACKLOG.md).
