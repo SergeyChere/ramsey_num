@@ -314,9 +314,10 @@ for seed, (n, p, k, rs) in enumerate([(14, 0.5, 4, 500), (16, 0.5, 4, 501), (16,
     path = write_matrix(f"{TMP}/minext_rand{seed}.txt", n, lambda i, j: R[i][j])
     a = _re2.search(r"min=(\d+)", run(ME + ["--k", str(k), "--matrix", path])[1])
     b = _re2.search(r"min=(\d+)", run(ME + ["--k", str(k), "--brute", path])[1])
-    ok = a is not None and b is not None and a.group(1) == b.group(1)
-    results.append((ok, f"min_ext SAT minimum = brute-force minimum (n={n}, k={k})", "all 2^n choices",
-                    f"SAT {a.group(1) if a else None}, brute {b.group(1) if b else None}"))
+    pl = _re2.search(r"min=(\d+)", run(ME + ["--k", str(k), "--plain", "--matrix", path])[1])
+    ok = a is not None and b is not None and pl is not None and a.group(1) == b.group(1) == pl.group(1)
+    results.append((ok, f"min_ext SAT minimum = plain-formula minimum = brute-force minimum (n={n}, k={k})", "all 2^n choices",
+                    f"SAT {a.group(1) if a else None}, plain {pl.group(1) if pl else None}, brute {b.group(1) if b else None}"))
     print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
 mk_lines = [l for l in open("data/external/r55_42some.g6") if l.strip()]
 open(f"{TMP}/mckay_41_255.g6", "w").write(mk_lines[41] + mk_lines[255])

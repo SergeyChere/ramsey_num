@@ -14,6 +14,8 @@ Usage:
   min_ext.py [--k K] --matrix FILE ...                               rows of R/B/- characters
   min_ext.py [--k K] --brute FILE ...                                exact minimum by trying all 2^n
                                                                      (n <= 22; independent check)
+  --plain    find the minimum with the plain formulas of --proof (fresh solver per bound) instead of
+             the incremental totalizer; used by the controls to check the formulas behind the proofs
 One output line per coloring: name, red and blue (k-1)-cliques, minimum, witness (red neighbours).
 --proof DIR: for each coloring, the largest bound without a solution (min-1, or --max when the
              minimum is larger) is solved again as a plain formula with a DRAT proof
@@ -109,6 +111,22 @@ def plain_formula(n, red, k, B):
     return top, cnf
 
 
+def minimum_plain(n, red, k, maxb=12):
+    """the same minimum with the plain formulas used for the proofs (fresh solver per bound)"""
+    from pysat.solvers import Cadical153
+    rm, bm = masks(n, red)
+    rq, bq = cliques(n, rm, k - 1), cliques(n, bm, k - 1)
+    for B in range(0, maxb + 1):
+        nv, cnf = plain_formula(n, red, k, B)
+        s = Cadical153(bootstrap_with=cnf)
+        if s.solve():
+            model = s.get_model()
+            S = sum(1 << i for i in range(n) if model[i] > 0)
+            assert count(S, rq, bq) == B
+            return len(rq), len(bq), B, S
+    return len(rq), len(bq), None, None
+
+
 def prove(n, red, k, B, path):
     from pysat.solvers import Cadical153
     nv, cnf = plain_formula(n, red, k, B)
@@ -164,6 +182,8 @@ def main():
     for name, n, red in items:
         if "--brute" in a:
             nr, nb, best, S = brute(n, red, k)
+        elif "--plain" in a:
+            nr, nb, best, S = minimum_plain(n, red, k, maxb)
         else:
             nr, nb, best, S = minimum(n, red, k, maxb)
         hist[best] = hist.get(best, 0) + 1
