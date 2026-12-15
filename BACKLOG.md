@@ -37,3 +37,9 @@ New items go to the end of both; work then continues with the current milestone 
 - [ ] M5 large steps: with a known solution, 12 free points are repaired in 3 s but 18 and 24 not in 90 s.
       Measure the solve time for 12..18 free points on controls before planning repairs of 12-18 points.
 - [ ] P4: the degree bound is faster in total but not on every cube (33 of 60); look at which cubes it slows.
+- [ ] C6: R(5,5) <= 46 rests on the dense parts of R(4,5,21..24), not on all of R(4,5,24) (see LITERATURE.md, C1).
+      Decide which census C6 should reproduce.
+- [ ] C5: estimate the size of R(3,9,30,e=99) (13 edges above the minimum) and of the other sets a (3,10,40)-graph
+      needs, before starting C5.
+- [ ] Literature: Pandey and Ravi, arXiv 2601.03572 (Jan 2026): structure of a hypothetical (3,10,40)-graph of
+      diameter 2 (minimum degree >= 6, connectivity equal to it); some proofs are incomplete. Check before C5.

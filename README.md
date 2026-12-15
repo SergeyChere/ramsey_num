@@ -3,6 +3,9 @@
 Computer experiments around the Ramsey number R(5,5), known to lie between 43 and 46.
 The aim is checkable partial results and a pipeline that can be scaled, not a full solution.
 
+Current goal (from 2026-12-14): decide R(3,10) (40 or 41) and reproduce the census of R(4,5,24) faster, with our
+own engine; see [GOAL.md](GOAL.md). The analysis of the published methods (C1) is in [LITERATURE.md](LITERATURE.md).
+
 ## Layout
 
 | Folder | What is there |
@@ -14,7 +17,7 @@ The aim is checkable partial results and a pipeline that can be scaled, not a fu
 | `data/stuck43/` | 27 colorings of K43 where local search stopped at 2 monochromatic K5 |
 | `data/external/` | `fetch.sh` downloads McKay's catalogues and checks their SHA-256 |
 | `logs/` | `runs.jsonl` (automatic run journal) and `journal.md` (history before the journal) |
-| `tests/` | `controls.py`: known-answer controls for every core tool (35 of 35 pass) |
+| `tests/` | `controls.py`: known-answer controls for every core tool (82 of 82 pass) |
 | `bench/` | Benchmark harness: one deterministic run per seed, coverage of McKay's list |
 | `results/` | Raw outputs; `results/baseline/2026-12-11/` holds the baseline measurement |
 
@@ -27,7 +30,7 @@ Benchmarks, the baseline and a comparison of our checks with known results: [BEN
 ```
 ./build.sh                                   # compile C programs into bin/
 data/external/fetch.sh                       # McKay's catalogues (r55_42some.g6, r45_24.g6)
-tools/run_logged.py --tag controls -- python3 tests/controls.py
+python3 tools/run_logged.py --tag controls -- python3 tests/controls.py
 python3 src/verify_coloring.py FILE --k 5    # independent check of any coloring
 python3 src/sym_sat.py 43 5 1x1,7x6 --degree 18 24 --break   # colorings with a given symmetry (M2)
 bench/run_e2.sh                              # E2 on a real machine: all cubes, then a DRAT-checked run
