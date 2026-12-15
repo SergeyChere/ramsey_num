@@ -46,3 +46,5 @@ New items go to the end of both; work then continues with the current milestone 
 - [ ] C4 inputs: r3k is 2.4x slower than geng + hook on small censuses but only 1.09x on R(3,7,17), e <= 30;
       about 74% of its time is in nauty, 72% of the calls for children end in an orbit rejection, and the
       parent's group is recomputed. See which cheap invariants geng uses before changing the engine.
+- [ ] C4: after step 1 r3k beats geng + hook on R(3,6,15..17) and R(3,7,17), e <= 30 (up to 1.9x) but is still
+      1.6x slower on R(3,7,16), e <= 24. Find out why before the next step (where in the levels the time goes).

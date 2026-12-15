@@ -139,3 +139,29 @@ Where r3k spends its time (gprof on R(3,7,16), e <= 24): about 74% inside nauty.
 million nauty calls for 9.3 million accepted graphs (about 3 per graph); 72% of the calls for children end in an
 orbit rejection; the parent's group is computed again although the call that accepted the parent already knew it.
 Published costs exist only for sets that take CPU-years, so these small censuses are compared with geng only.
+
+### C4, step 1: fewer nauty calls (2026-12-15)
+
+Two changes; the output stays the same (same counts everywhere, and R(3,4,n), R(3,6,n) are again exactly
+McKay's graphs as sets of canonical forms):
+
+- the parent's automorphism group is taken from the nauty call that accepted the parent, or is trivial when
+  the parent was accepted without nauty, instead of a new call per parent (`-G` restores the old way);
+- the vertex to delete has the largest (degree, sum of the neighbours' degrees) instead of the largest degree
+  (`-I 0` restores the old rule): most candidates are now rejected or accepted without nauty
+  (R(3,6,17): 0.75 million calls for children instead of 2.29 million).
+
+`engine/bench_c4.py`, CPU seconds, minimum over 3 repeats (1 for the last row); "tune" instances were used to
+choose the changes, "held-out" ones were not looked at before:
+
+| Instance | Role | v0 | group reuse | + invariant | geng + hook | new / v0 | new / geng |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R(3,6,17) | tune | 4.18 | 3.17 | 2.04 | 2.69 | 0.49 | 0.76 |
+| R(3,7,16), e <= 24 | tune | 1.50 | 1.42 | 0.89 | 0.55 | 0.59 | 1.61 |
+| R(3,6,15) | held-out | 3.73 | 3.25 | 1.84 | 2.69 | 0.49 | 0.69 |
+| R(3,6,14) | held-out | 2.99 | 2.78 | 1.70 | 1.69 | 0.57 | 1.01 |
+| R(3,7,17), e <= 30 | held-out | 51.57 | 47.01 | 23.46 | 44.93 | 0.45 | 0.52 |
+
+The new version is 1.7 to 2.2 times faster than v0. Against geng with the alpha hook it is 1.9 times faster on
+the largest held-out census, about equal on R(3,6,14) and still 1.6 times slower on R(3,7,16), e <= 24.
+These are timings on one shared cloud machine (about 10% noise between sessions), so they are observations.

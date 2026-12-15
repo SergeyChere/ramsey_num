@@ -16,7 +16,10 @@
    vertex of maximum degree from a graph of order m with e edges leaves at most e - ceil(2e/m) edges,
    so level m-1 needs at most E_{m-1} = E_m - ceil(2 E_m / m) edges.
 
-   Usage: r3k K N [-e EMAX] [-o FILE.g6] [-s LEVEL RES MOD] [-q]
+   Usage: r3k K N [-e EMAX] [-o FILE.g6] [-s LEVEL RES MOD] [-I 0|1] [-G] [-q]
+     -I 1 (default): the vertex to delete has the largest (degree, sum of neighbour degrees); -I 0: degree only.
+     -G: recompute each parent's automorphism group (the first version); by default it is taken from the
+     nauty call that accepted the parent, or is trivial when the parent was accepted without nauty.
      counts R(3,K,n) for every n <= N (depth first from K1); -o writes the graphs of order N in graph6;
      -s keeps only the branches with index RES mod MOD at order LEVEL (split a run into MOD parts;
      only the counts above LEVEL add up over the parts).
@@ -53,7 +56,9 @@ static int K, NMAX;
 static int emax_lvl[MAXN + 2];
 static long long cnt[MAXN + 2];
 static long long cnt_last_e[MAXN * MAXN / 2 + 2];
-static long long n_leaves, n_nauty_child, n_nauty_parent, n_rej_maxdeg, n_rej_orbit, n_rej_dup;
+static long long n_leaves, n_nauty_child, n_nauty_parent, n_rej_maxdeg, n_rej_orbit, n_rej_dup, n_rej_inv;
+static int inv_level = 1;      /* -I: 0 = degree only (v0), 1 = degree, then sum of neighbour degrees */
+static int recompute_group;    /* -G: compute every parent's group again (v0) instead of reusing it */
 static FILE *outf;
 static int split_level = -1, split_res = 0, split_mod = 1;
 static long long split_counter;
@@ -141,7 +146,7 @@ static int seen_insert(Work *w, const graph *cg, int n) {
     return 1;
 }
 
-static void extend(const Gr *H);
+static void extend(const Gr *H, int auttriv);
 
 typedef struct { const Gr *H; Work *w; int minS, maxS, auttriv; } Ctx;
 
@@ -162,20 +167,37 @@ static void process_S(const Ctx *c, u64 S, int s) {
     for (u64 t = S; t; t &= t - 1) { int u = low(t); G.adj[u] |= BIT(n); G.deg[u]++; }
     G.adj[n] = S;
     G.deg[n] = s;
+    /* invariant key: degree, then (with -I 1) the sum of the neighbours' degrees; the vertex to delete
+       is taken from the cell with the largest key */
+    int key[MAXN];
+    for (int u = 0; u < n1; u++) {
+        int z = 0;
+        if (inv_level >= 1 && G.deg[u] == s)
+            for (u64 t = G.adj[u]; t; t &= t - 1) z += G.deg[low(t)];
+        key[u] = G.deg[u] * (MAXN * MAXN) + z;
+    }
+    if (ties > 1 && inv_level >= 1) {
+        ties = 0;
+        for (int u = 0; u < n1; u++) {
+            if (key[u] > key[n]) { n_rej_inv++; return; }
+            if (key[u] == key[n]) ties++;
+        }
+    }
+    int child_auttriv = 1;      /* v alone in the top cell and Aut(H) trivial => Aut(G) trivial */
     if (!(ties == 1 && c->auttriv)) {
         graph g[MAXN], cg[MAXN];
-        int lab[MAXN], ptn[MAXN], orb[MAXN], cntd[MAXN + 1], pos[MAXN + 2];
-        memset(cntd, 0, sizeof(cntd));
-        for (int u = 0; u < n1; u++) cntd[G.deg[u]]++;
-        pos[0] = 0;
-        for (int d = 0; d <= s; d++) pos[d + 1] = pos[d] + cntd[d];
-        for (int u = 0; u < n1; u++) lab[pos[G.deg[u]]++] = u;   /* degree ascending */
-        for (int i = 0; i < n1; i++) ptn[i] = 1;
-        for (int d = 0, end = 0; d <= s; d++) { end += cntd[d]; if (cntd[d]) ptn[end - 1] = 0; }
+        int lab[MAXN], ptn[MAXN], orb[MAXN];
+        for (int i = 0; i < n1; i++) {               /* vertices by key, ascending (insertion sort) */
+            int u = i, j = i;
+            while (j > 0 && key[lab[j - 1]] > key[u]) { lab[j] = lab[j - 1]; j--; }
+            lab[j] = u;
+        }
+        for (int i = 0; i < n1; i++) ptn[i] = (i + 1 < n1 && key[lab[i + 1]] == key[lab[i]]) ? 1 : 0;
         to_nauty(G.adj, n1, g);
         densenauty(g, lab, ptn, orb, &opt_canon, &stats, 1, n1, cg);
         n_nauty_child++;
         if (orb[n] != orb[lab[n1 - 1]]) { n_rej_orbit++; return; }
+        child_auttriv = stats.grpsize1 == 1.0 && stats.grpsize2 == 0;
         if (!c->auttriv && !seen_insert(c->w, cg, n1)) { n_rej_dup++; return; }
     }
     cnt[n1]++;
@@ -185,7 +207,7 @@ static void process_S(const Ctx *c, u64 S, int s) {
         return;
     }
     if (n1 == split_level && (split_counter++ % split_mod) != split_res) return;
-    extend(&G);
+    extend(&G, child_auttriv);
 }
 
 /* every unhit (K-1)-set is hit: any independent superset of inc inside avail is a valid S */
@@ -222,7 +244,7 @@ static void enum_hit(const Ctx *c, u64 inc, int ninc, u64 avail) {
     }
 }
 
-static void extend(const Gr *H) {
+static void extend(const Gr *H, int auttriv) {
     int n = H->n;
     if (n >= NMAX) return;
     Work *w = &W[n];
@@ -234,14 +256,15 @@ static void extend(const Gr *H) {
     cH = H;
     cW = w;
     collect_indep(all_of(n), 0, K - 1);
-    Ctx c = { H, w, minS, maxS, aut_trivial(H) };
+    if (recompute_group) auttriv = aut_trivial(H);   /* v0 behaviour, for comparisons */
+    Ctx c = { H, w, minS, maxS, auttriv };
     w->nseen = 0;
     enum_hit(&c, 0, 0, all_of(n));
 }
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "usage: r3k K N [-e EMAX] [-o FILE.g6] [-s LEVEL RES MOD] [-q]\n");
+        fprintf(stderr, "usage: r3k K N [-e EMAX] [-o FILE.g6] [-s LEVEL RES MOD] [-I 0|1] [-G] [-q]\n");
         return 2;
     }
     K = atoi(argv[1]);
@@ -254,6 +277,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-s") && i + 3 < argc) {
             split_level = atoi(argv[++i]); split_res = atoi(argv[++i]); split_mod = atoi(argv[++i]);
         } else if (!strcmp(argv[i], "-q")) quiet = 1;
+        else if (!strcmp(argv[i], "-I") && i + 1 < argc) inv_level = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-G")) recompute_group = 1;
         else { fprintf(stderr, "unknown option %s\n", argv[i]); return 2; }
     }
     if (K < 3 || K > 63 || NMAX < 1 || NMAX > 62) { fprintf(stderr, "need 3 <= K <= 63, 1 <= N <= 62\n"); return 2; }
@@ -274,10 +299,10 @@ int main(int argc, char **argv) {
     G1.n = 1;
     cnt[1] = 1;
     if (NMAX == 1) { cnt_last_e[0] = 1; if (outf) write_g6(&G1); }
-    else extend(&G1);
+    else extend(&G1, 1);
     double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
     if (outf) fclose(outf);
-    printf("r3k K=%d N=%d emax=%d", K, NMAX, emax);
+    printf("r3k K=%d N=%d emax=%d I=%d G=%d", K, NMAX, emax, inv_level, recompute_group);
     if (split_level > 0) printf(" split=%d:%d/%d", split_level, split_res, split_mod);
     printf("\ncounts");
     for (int m = 1; m <= NMAX; m++) printf(" %d:%lld", m, cnt[m]);
@@ -285,8 +310,8 @@ int main(int argc, char **argv) {
     for (int e = 0; e <= NMAX * (NMAX - 1) / 2; e++) if (cnt_last_e[e]) printf(" %d:%lld", e, cnt_last_e[e]);
     printf("\n");
     if (!quiet)
-        printf("stats leaves=%lld nauty_child=%lld nauty_parent=%lld rej_maxdeg=%lld rej_orbit=%lld "
-               "rej_dup=%lld\n", n_leaves, n_nauty_child, n_nauty_parent, n_rej_maxdeg, n_rej_orbit, n_rej_dup);
+        printf("stats leaves=%lld nauty_child=%lld nauty_parent=%lld rej_maxdeg=%lld rej_inv=%lld rej_orbit=%lld "
+               "rej_dup=%lld\n", n_leaves, n_nauty_child, n_nauty_parent, n_rej_maxdeg, n_rej_inv, n_rej_orbit, n_rej_dup);
     printf("cpu_seconds %.3f\n", secs);
     return 0;
 }
