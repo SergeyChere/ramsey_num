@@ -43,3 +43,6 @@ New items go to the end of both; work then continues with the current milestone 
       needs, before starting C5.
 - [ ] Literature: Pandey and Ravi, arXiv 2601.03572 (Jan 2026): structure of a hypothetical (3,10,40)-graph of
       diameter 2 (minimum degree >= 6, connectivity equal to it); some proofs are incomplete. Check before C5.
+- [ ] C4 inputs: r3k is 2.4x slower than geng + hook on small censuses but only 1.09x on R(3,7,17), e <= 30;
+      about 74% of its time is in nauty, 72% of the calls for children end in an orbit rejection, and the
+      parent's group is recomputed. See which cheap invariants geng uses before changing the engine.

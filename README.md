@@ -15,9 +15,10 @@ own engine; see [GOAL.md](GOAL.md). The analysis of the published methods (C1) i
 | `attic/` | Superseded or invalid experiments, kept for the record |
 | `data/colorings42/` | Our good 2-colorings of K42 (all are in McKay's list) |
 | `data/stuck43/` | 27 colorings of K43 where local search stopped at 2 monochromatic K5 |
-| `data/external/` | `fetch.sh` downloads McKay's catalogues and checks their SHA-256 |
+| `data/external/` | `fetch.sh` downloads McKay's catalogues and checks their SHA-256; `r3k.sha256` pins McKay's R(3,k) files |
 | `logs/` | `runs.jsonl` (automatic run journal) and `journal.md` (history before the journal) |
-| `tests/` | `controls.py`: known-answer controls for every core tool (82 of 82 pass) |
+| `engine/` | Goal of 2026-12-14: census engine for Ramsey (3,k)-graphs (`r3k.c`, needs nauty), the geng baseline hook, independent checks |
+| `tests/` | `controls.py`: known-answer controls for every core tool (90 of 90 pass) |
 | `bench/` | Benchmark harness: one deterministic run per seed, coverage of McKay's list |
 | `results/` | Raw outputs; `results/baseline/2026-12-11/` holds the baseline measurement |
 
@@ -28,7 +29,7 @@ Benchmarks, the baseline and a comparison of our checks with known results: [BEN
 ## Use
 
 ```
-./build.sh                                   # compile C programs into bin/
+./build.sh                                   # compile C programs into bin/ (builds nauty into third_party/ if missing)
 data/external/fetch.sh                       # McKay's catalogues (r55_42some.g6, r45_24.g6)
 python3 tools/run_logged.py --tag controls -- python3 tests/controls.py
 python3 src/verify_coloring.py FILE --k 5    # independent check of any coloring
@@ -37,6 +38,10 @@ bench/run_e2.sh                              # E2 on a real machine: all cubes, 
 python3 src/min_ext.py --max 2 --both --g6 data/external/r55_42some.g6   # fewest mono K5 when a point is added (P2)
 bench/p2_certify.sh                          # DRAT proofs for P2, checked by drat-trim
 bench/run_p3.sh                              # P3 wide repair on a real machine (CaDiCaL + drat-trim)
+bin/r3k 6 17                                 # census of Ramsey (3,6)-graphs, counts for every n (C2)
+bin/r3k 7 17 -e 30 -o out.g6                 # graphs of R(3,7,17) with at most 30 edges
+R3K_K=6 bin/geng_r3k -t -u 17                # the same census by geng with an alpha hook (baseline)
+engine/check_mckay_r3k.sh 6 17               # compare with McKay's catalogues as sets of canonical forms
 ```
 
 Project rules are in [CLAUDE.md](CLAUDE.md); literature checks in [LITERATURE.md](LITERATURE.md); ideas and re-checks waiting their turn are in [BACKLOG.md](BACKLOG.md).

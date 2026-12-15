@@ -106,3 +106,36 @@ variant and P-4 seeds 1–4, with an invariant check every 50 steps; three cases
 
 Every row marked "our observation" or "our result" still needs a literature check before it is called new
 (plan item P7).
+
+## Census engine `engine/r3k.c` (goal of 2026-12-14, C2 and the start of C3)
+
+One-point extension with canonical augmentation; canonical forms by nauty 2.8.8 (`tools/get_nauty.sh`).
+Baseline: nauty's `geng -t` with a PREPRUNE hook that rejects an independent k-set through the new vertex
+(`engine/geng_r3k_prune.c`). Same machine, one core each, every run in `logs/runs.jsonl` (tags `c2-*`).
+
+| Check | Our result | Known | Agrees |
+| --- | --- | --- | --- |
+| R(3,3,n), n = 1..5 | 1 2 2 3 1 | brute force over all labelled graphs, no nauty (`engine/verify_r3k.py count`) | yes |
+| R(3,4,n), n = 1..8 | 1 2 3 6 9 15 9 3; the same graphs as McKay's files | McKay's catalogue | yes |
+| R(3,5,n), n = 1..13 | 1029 graphs; the same graphs as McKay's files | McKay's catalogue | yes |
+| R(3,6,n), n = 1..17 | 761,692 graphs; the same graphs as McKay's files | McKay's catalogue | yes |
+| R(3,7,16), at most 24 edges | 46,514 | Angeltveit, R(3,10) <= 41, Table 1 | yes |
+| R(3,7,17), at most 30 edges | 3,131,580 | Angeltveit, Table 1 | yes |
+| Output properties | no triangle and no independent k-set in all of R(3,5,9..13), 200-graph samples of R(3,6,13) and R(3,6,15), all of R(3,6,17) | brute force, no nauty (`engine/verify_r3k.py check`) | yes |
+
+Speed, CPU seconds (r3k counts every order up to N in one run, geng only N; both go through the same orders):
+
+| Instance | r3k | geng + hook | r3k / geng |
+| --- | --- | --- | --- |
+| R(3,6,13) | 1.44 | 0.59 | 2.4 |
+| R(3,6,14) | 3.32 | 1.74 | 1.9 |
+| R(3,6,15) | 3.64 | 2.38 | 1.5 |
+| R(3,6,16) | 3.76 | 2.67 | 1.4 |
+| R(3,6,17) | 3.74 | 2.78 | 1.3 |
+| R(3,7,16), e <= 24 | 1.30 | 0.63 | 2.1 |
+| R(3,7,17), e <= 30 | 45.9 | 42.2 | 1.09 |
+
+Where r3k spends its time (gprof on R(3,7,16), e <= 24): about 74% inside nauty. On R(3,7,17), e <= 30: 27.7
+million nauty calls for 9.3 million accepted graphs (about 3 per graph); 72% of the calls for children end in an
+orbit rejection; the parent's group is computed again although the call that accepted the parent already knew it.
+Published costs exist only for sets that take CPU-years, so these small censuses are compared with geng only.

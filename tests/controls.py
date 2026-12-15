@@ -371,6 +371,36 @@ results.append((ok, "run_logged --limit stops a command with child processes", "
                 f"exit {code}, {(_time.time() - _t):.1f} s, leftover processes: {left or 'none'}"))
 print(f"[{'PASS' if ok else 'FAIL'}] {results[-1][1]} — {results[-1][3]}", flush=True)
 
+# ---------------- 18. C2: census engine for Ramsey (3,k)-graphs ----------------
+MCKAY_R3K = {  # McKay's catalogue page, counts by n = 1, 2, ...
+    4: [1, 2, 3, 6, 9, 15, 9, 3],
+    5: [1, 2, 3, 7, 13, 32, 71, 179, 290, 313, 105, 12, 1],
+    6: [1, 2, 3, 7, 14, 37, 100, 356, 1407, 6657, 30395, 116792, 275086, 263520, 64732, 2576, 7],
+}
+
+
+def r3k_counts(out):
+    line = next(l for l in out.splitlines() if l.startswith("counts"))
+    return [int(t.split(":")[1]) for t in line.split()[1:]]
+
+
+for k, want in MCKAY_R3K.items():
+    control(f"r3k: R(3,{k},n) for n = 1..{len(want)} equals McKay's counts", "McKay's catalogue page",
+            ["bin/r3k", str(k), str(len(want)), "-q"], lambda c, o, w=want: c == 0 and r3k_counts(o) == w)
+control("r3k: R(3,3,n) = 1 2 2 3 1, and brute force without nauty agrees on R(3,4,6) = 15",
+        "brute force over all labelled graphs",
+        ["bash", "-c", "bin/r3k 3 5 -q && python3 engine/verify_r3k.py count 4 6"],
+        lambda c, o: c == 0 and r3k_counts(o) == [1, 2, 2, 3, 1] and "R(3,4,6) = 15" in o)
+control("r3k: R(3,7,16) with at most 24 edges has 46514 graphs", "Angeltveit, R(3,10) <= 41, Table 1",
+        ["bin/r3k", "7", "16", "-e", "24", "-q"], lambda c, o: c == 0 and r3k_counts(o)[-1] == 46514)
+control("r3k: graphs of R(3,5,n), n = 1..13, are McKay's graphs (same canonical forms)", "McKay's catalogue files",
+        ["engine/check_mckay_r3k.sh", "5", "13"], lambda c, o: c == 0 and o.count("same") == 13)
+control("r3k: every graph of R(3,5,11) has no triangle and no independent 5-set", "brute force, no nauty",
+        ["bash", "-c", f"bin/r3k 5 11 -q -o {TMP}/r35_11.g6 > /dev/null && python3 engine/verify_r3k.py check {TMP}/r35_11.g6 5 11"],
+        lambda c, o: c == 0 and "105 of 105 graphs: 0 bad" in o)
+control("geng baseline: geng -t with the alpha hook gives R(3,6,17) = 7", "McKay's catalogue page",
+        ["bash", "-c", "R3K_K=6 bin/geng_r3k -t -u 17"], lambda c, o: c == 0 and ">Z 7 graphs" in o)
+
 # ---------------- summary ----------------
 passed = sum(ok for ok, *_ in results)
 print(f"\n{passed} of {len(results)} controls passed")
